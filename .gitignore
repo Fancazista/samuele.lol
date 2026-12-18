@@ -1,0 +1,16 @@
+# Local agent guidelines and tooling (never commit)
+.agents/
+GEMINI.md
+
+# Hugo build artifacts
+public/
+resources/_gen/
+.hugo_build.lock
+
+# Local editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

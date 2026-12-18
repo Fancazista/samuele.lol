@@ -1,0 +1,64 @@
+# Structured homepage data for samuele.lol (all copy in English).
+# Consumed by Hugo templates inside layouts/ once implemented.
+
+profile:
+  name: Samuele Lucariello
+  role: Full Stack Developer
+  location: Italy
+  about: Passionate about technology and the AI ecosystem, currently focused on AI, with a restless builder mindset. Always shipping.
+  email: hey@samuele.lol
+  links:
+    github: https://github.com/Fancazista
+    x: https://x.com/Fancazistaa
+    email: mailto:hey@samuele.lol
+
+experience:
+  - period: 2024-09 - present
+    company: LM Consulting di Lucariello Massimo
+    role: IT Consultant & Software Engineer
+    url: https://www.sesima.it
+    description: First full-time role, spanning software development, internal management systems, websites, networking, VoIP phone systems, and technical sales.
+    stack:
+      - Software Engineering
+      - Web
+      - Networking
+      - VoIP
+  - period: 2020 - 2026-08
+    company: FiveM (Independent)
+    role: Game & Web Developer
+    description: Built and sold custom game scripts with in-game UIs, gameplay mechanics, Discord bot integrations, Next.js panels, and live web-to-server systems, including commissioned client work.
+    stack:
+      - Lua
+      - JavaScript
+      - TypeScript
+      - React
+      - Tailwind CSS
+      - Next.js
+      - MySQL
+      - Discord Bots
+
+projects:
+  - period: "2026"
+    name: colab-run-llm
+    url: https://github.com/Fancazista/colab-run-llm
+    description: Run GGUF LLMs on free or paid Google Colab GPUs with llama.cpp or Strata, served as a private OpenAI-compatible endpoint through a Cloudflare Quick Tunnel with GPU-tuned profiles and an SSE keepalive proxy.
+    stack:
+      - Python
+      - llama.cpp
+      - Cloudflare Tunnel
+  - period: 2025 - 2026-08
+    name: Peppa PvP
+    description: Built and operated a custom FiveM PvP server alongside freelance development.
+    stats:
+      - 11,706 unique players
+      - 390,764 total hours played (44+ cumulative years)
+      - 6,229 bans issued
+    stack:
+      - FiveM
+      - Game Systems
+      - Development
+
+education:
+  - period: 2019 - 2024
+    title: High School Diploma in Computer Science
+    detail: 5-year program, final exam July 1, 2024.
