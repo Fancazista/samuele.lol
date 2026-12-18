@@ -1,6 +1,5 @@
-# Local agent guidelines and tooling (never commit)
-.agents/
-GEMINI.md
+# Local agent runtime state (never commit)
+.agents/hooks/
 
 # Hugo build artifacts
 public/
