@@ -17,7 +17,8 @@ This repository hosts the live source and content for [samuele.lol](https://samu
 ## Prerequisites
 
 - **Hugo Extended** v0.158+ (verified on v0.172.3; uses `layouts/_partials/`, `locale`, and `hugo.Data`)
-- **Bun** 1.4.4+ (installs pinned `@google/design.md` and runs verification scripts)
+- **Bun** 1.4.4+ (installs devDependencies and runs verification scripts)
+- **Node.js** 22+ / LTS (required to run Cloudflare CLI `cf` 1.0; Bun is not supported by `cf`)
 - **Python** 3.10+ (stdlib only for design contrast checks; install `Pillow` only if regenerating `static/favicon.ico`)
 
 Install devDependencies once after cloning:
@@ -108,15 +109,20 @@ DEPLOY_URL=https://your-domain.example bun .agents/skills/verify-deploy/scripts/
 
 ## Deployment (Cloudflare Workers Static Assets)
 
-This site targets **Cloudflare Workers + Workers Static Assets** via Cloudflare CLI (`cf` 1.0), though any static host that serves `public/` works:
+This site deploys automatically to **Cloudflare Workers + Workers Static Assets** via Cloudflare CLI (`cf` 1.0, pinned in `devDependencies`) from the single [`.github/workflows/verify.yml`](.github/workflows/verify.yml) workflow, though any static host that serves `public/` works:
 
 - **Config:** [`cloudflare.config.ts`](cloudflare.config.ts) (assets-only Worker, `htmlHandling: "auto-trailing-slash"`, `notFoundHandling: "404-page"`, custom domain `samuele.lol`).
 - **Headers:** [`static/_headers`](static/_headers) is copied to `public/_headers` with security headers and immutable caching for `/css/*`, `/js/*`, and `/fonts/*`.
-- **Build command:** `hugo --gc --minify --cleanDestinationDir`
-- **Build output directory:** `public`
-- **Environment variable:** `HUGO_VERSION` = `0.172.3` (or current Extended release)
-
-> Note: `cloudflare.config.ts` does not accept `assets.directory`. When deploying with `cf` 1.0, supply `./public` as the static asset source (via `cf init` / Build Output v1 / Workers Builds), and note `cf` requires Node.js LTS (not Bun) to load `cloudflare.config.ts`. Install `cf` with `npm install --global cf@latest`, sign in with `cf auth login`, and preview/deploy when ready (`cf deploy --dry-run` / `cf deploy`).
+- **CI/CD workflow:** [`.github/workflows/verify.yml`](.github/workflows/verify.yml) checks out full history (`fetch-depth: 0` for `enableGitInfo = true`), builds and verifies on every push/PR to `main`, uploads `./public` only when site files change (or on manual `workflow_dispatch`), deploys via `node ./node_modules/cf/bin/cf deploy ./public`, and runs `check_deploy.ts` against the live URL.
+- **GitHub environment & secrets:** create a `production` environment in **Settings → Environments** with:
+  - `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID
+  - `CLOUDFLARE_API_TOKEN`: scoped token with Account `Workers Scripts: Edit` and Zone `Workers Routes: Edit`, `DNS: Edit`, `Zone: Read` for your domain only
+- **Deploy URL for forks:** update `environment.url` and `DEPLOY_URL` in [`.github/workflows/verify.yml`](.github/workflows/verify.yml) to match your domain.
+- **Local dry-run:** after running `bun install` and `hugo --gc --minify --cleanDestinationDir`, run:
+  ```sh
+  node ./node_modules/cf/bin/cf deploy ./public --dry-run
+  ```
+  (`cf` requires Node.js LTS, not Bun, to load `cloudflare.config.ts`.)
 
 ## Repository Layout
 
@@ -129,7 +135,7 @@ This site targets **Cloudflare Workers + Workers Static Assets** via Cloudflare 
 ├── scripts/         # generate_icons.py (multi-size favicon.ico CLI)
 ├── static/          # _headers, favicon.ico, self-hosted WOFF2 fonts
 ├── .agents/skills/  # Portable verification scripts and skill docs
-├── .github/         # CI verification workflow
+├── .github/         # Single CI verify & path-gated deploy workflow
 ├── DESIGN.md        # Design system tokens and rules
 ├── cloudflare.config.ts
 └── hugo.toml
