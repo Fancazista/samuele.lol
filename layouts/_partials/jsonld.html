@@ -1,0 +1,19 @@
+{{- $p := hugo.Data.profile.profile -}}
+{{- $sameAs := slice -}}
+{{- with $p.links.github }}{{ $sameAs = $sameAs | append . }}{{ end -}}
+{{- with $p.links.x }}{{ $sameAs = $sameAs | append . }}{{ end -}}
+{{- $person := dict
+  "@context" "https://schema.org"
+  "@type" "Person"
+  "name" $p.name
+  "jobTitle" $p.role
+  "description" $p.about
+  "url" site.BaseURL
+  "email" (printf "mailto:%s" $p.email)
+  "address" (dict "@type" "PostalAddress" "addressCountry" $p.location)
+  "sameAs" $sameAs
+-}}
+{{- with partialCached "avatar.html" . -}}
+  {{- $person = merge $person (dict "image" .Permalink) -}}
+{{- end -}}
+<script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>

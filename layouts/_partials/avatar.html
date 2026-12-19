@@ -1,0 +1,5 @@
+{{- $processed := false -}}
+{{- with resources.GetMatch "images/avatar.*" -}}
+  {{- $processed = .Fill "168x168 webp q85 Center" -}}
+{{- end -}}
+{{- return $processed -}}

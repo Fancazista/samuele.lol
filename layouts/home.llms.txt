@@ -1,0 +1,42 @@
+{{- $data := hugo.Data.profile -}}
+{{- $p := $data.profile -}}
+# {{ $p.name }}
+
+> {{ $p.role }} based in {{ $p.location }}. {{ $p.about }}
+
+## Links
+
+- Website: {{ site.BaseURL }}
+{{- with $p.links.github }}
+- GitHub: {{ . }}
+{{- end }}
+{{- with $p.links.x }}
+- X: {{ . }}
+{{- end }}
+{{- with $p.email }}
+- Email: {{ . }}
+{{- end }}
+
+{{- with $data.experience }}
+
+## Experience
+{{ range . }}
+- {{ .company }} — {{ .role }} ({{ .period }}){{ with .url }} — {{ . }}{{ end }}: {{ .description }}{{ with .stack }} [{{ delimit . ", " }}]{{ end }}
+{{- end }}
+{{- end }}
+
+{{- with $data.projects }}
+
+## Projects
+{{ range . }}
+- {{ .name }} ({{ .period }}){{ with .url }} — {{ . }}{{ end }}: {{ .description }}{{ with .stats }} Stats: {{ delimit . "; " }}.{{ end }}{{ with .stack }} [{{ delimit . ", " }}]{{ end }}
+{{- end }}
+{{- end }}
+
+{{- with $data.education }}
+
+## Education
+{{ range . }}
+- {{ .title }} ({{ .period }}){{ with .detail }} — {{ . }}{{ end }}
+{{- end }}
+{{- end }}

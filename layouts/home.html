@@ -1,0 +1,112 @@
+{{ define "main" }}
+{{- $data := hugo.Data.profile -}}
+{{- $p := $data.profile -}}
+{{- $initials := "" -}}
+{{- range split $p.name " " -}}
+  {{- if . -}}
+    {{- $initials = printf "%s%s" $initials (substr . 0 1) -}}
+  {{- end -}}
+{{- end -}}
+{{- $avatar := partialCached "avatar.html" . -}}
+<header class="identity">
+  {{- with $avatar }}
+  <div class="avatar avatar-photo">
+    <img src="{{ .RelPermalink }}" alt="{{ $p.name }}" width="84" height="84" fetchpriority="high" decoding="async">
+  </div>
+  {{- else }}
+  <div class="avatar" aria-hidden="true">{{ $initials }}</div>
+  {{- end }}
+  <div class="identity-meta">
+    <h1 class="identity-title">{{ $p.name }}<span class="cursor" aria-hidden="true">█</span></h1>
+    <p class="identity-subtitle">{{ $p.role }} · {{ $p.location }}</p>
+    <nav class="identity-nav" aria-label="Primary">
+      <a href="#experience">experience</a>
+      <a href="#projects">projects</a>
+      <a href="#education">education</a>
+      <a href="#links">links</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  {{- with $p.about }}
+  <section id="about" aria-labelledby="about-heading">
+    <h2 id="about-heading">about</h2>
+    <p class="prose">{{ . }}</p>
+  </section>
+  {{- end }}
+
+  {{- with $data.experience }}
+  <section id="experience" aria-labelledby="experience-heading">
+    <h2 id="experience-heading">experience</h2>
+    <ul class="timeline">
+      {{- range . }}
+      <li class="timeline-row">
+        <span class="timeline-period">{{ .period }}</span>
+        <div class="timeline-body">
+          <div class="entry-head">
+            {{- if .url }}
+            <a class="entry-title" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .company }} <span class="ext-arrow" aria-hidden="true">↗</span></a>
+            {{- else }}
+            <span class="entry-title">{{ .company }}</span>
+            {{- end }}
+            {{- with .role }}<span class="entry-role"> · {{ . }}</span>{{ end }}
+          </div>
+          {{- with .description }}<p class="entry-desc">{{ . }}</p>{{ end }}
+          {{- with .stack }}<p class="entry-stack">{{ delimit . " · " }}</p>{{ end }}
+        </div>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- with $data.projects }}
+  <section id="projects" aria-labelledby="projects-heading">
+    <h2 id="projects-heading">projects</h2>
+    <ul class="timeline">
+      {{- range . }}
+      <li class="timeline-row">
+        <span class="timeline-period">{{ .period }}</span>
+        <div class="timeline-body">
+          <div class="entry-head">
+            {{- if .url }}
+            <a class="entry-title" href="{{ .url }}" target="_blank" rel="noopener noreferrer">{{ .name }} <span class="ext-arrow" aria-hidden="true">↗</span></a>
+            {{- else }}
+            <span class="entry-title">{{ .name }}</span>
+            {{- end }}
+          </div>
+          {{- with .description }}<p class="entry-desc">{{ . }}</p>{{ end }}
+          {{- with .stats }}
+          <ul class="dash-list">
+            {{- range . }}
+            <li><span class="dash" aria-hidden="true">-</span><span>{{ . }}</span></li>
+            {{- end }}
+          </ul>
+          {{- end }}
+          {{- with .stack }}<p class="entry-stack">{{ delimit . " · " }}</p>{{ end }}
+        </div>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+
+  {{- with $data.education }}
+  <section id="education" aria-labelledby="education-heading">
+    <h2 id="education-heading">education</h2>
+    <ul class="timeline">
+      {{- range . }}
+      <li class="timeline-row">
+        <span class="timeline-period">{{ .period }}</span>
+        <div class="timeline-body">
+          <span class="entry-title">{{ .title }}</span>
+          {{- with .detail }}<p class="entry-desc">{{ . }}</p>{{ end }}
+        </div>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+</main>
+{{ end }}
