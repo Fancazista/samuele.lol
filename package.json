@@ -1,6 +1,21 @@
 {
   "name": "samuele.lol",
+  "description": "Minimal dual-theme personal portfolio and technical writing site built with Hugo, semantic HTML5, and vanilla CSS/JS.",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://samuele.lol",
+  "author": {
+    "name": "Samuele Lucariello",
+    "email": "hey@samuele.lol",
+    "url": "https://samuele.lol"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Fancazista/samuele.lol.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Fancazista/samuele.lol/issues"
+  },
   "scripts": {
     "lint:design": "design.md lint DESIGN.md",
     "verify:design": "python .agents/skills/verify-design/scripts/check_design.py DESIGN.md",
