@@ -35,11 +35,22 @@ function parsePngDimensions(bytes: Uint8Array): { width: number; height: number 
 
 function listPublishedSlugs(): string[] {
   if (!existsSync("content/writing")) return [];
-  return readdirSync("content/writing")
-    .filter((f) => f.endsWith(".md") && f !== "_index.md")
-    .sort()
-    .filter((f) => {
-      const raw = readFileSync(join("content/writing", f), "utf8");
+  const entries = readdirSync("content/writing", { withFileTypes: true });
+  const candidates: Array<{ slug: string; filePath: string }> = [];
+  for (const entry of entries) {
+    if (entry.isFile() && entry.name.endsWith(".md") && entry.name !== "_index.md") {
+      candidates.push({ slug: entry.name.replace(/\.md$/, ""), filePath: join("content/writing", entry.name) });
+    } else if (entry.isDirectory()) {
+      const bundleIndex = join("content/writing", entry.name, "index.md");
+      if (existsSync(bundleIndex)) {
+        candidates.push({ slug: entry.name, filePath: bundleIndex });
+      }
+    }
+  }
+  return candidates
+    .sort((a, b) => a.slug.localeCompare(b.slug))
+    .filter(({ filePath }) => {
+      const raw = readFileSync(filePath, "utf8");
       const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
       if (!m) return true;
       try {
@@ -48,7 +59,7 @@ function listPublishedSlugs(): string[] {
         return true;
       }
     })
-    .map((f) => f.replace(/\.md$/, ""));
+    .map((c) => c.slug);
 }
 
 function parseJsonLdNodes(html: string): Array<Record<string, unknown>> {
@@ -112,10 +123,14 @@ for (const path of coreRoutes) {
     const xcto = res.headers.get("x-content-type-options") ?? "";
     const rp = res.headers.get("referrer-policy") ?? "";
     const xfo = res.headers.get("x-frame-options") ?? "";
+    const pp = res.headers.get("permissions-policy") ?? "";
     record(
       "headers:security",
-      xcto.toLowerCase() === "nosniff" && rp.toLowerCase().includes("strict-origin") && xfo.toUpperCase() === "DENY",
-      JSON.stringify({ xcto, rp, xfo })
+      xcto.toLowerCase() === "nosniff" &&
+        rp.toLowerCase() === "strict-origin-when-cross-origin" &&
+        xfo.toUpperCase() === "DENY" &&
+        pp.length > 0,
+      JSON.stringify({ xcto, rp, xfo, pp })
     );
   }
 }
@@ -144,8 +159,9 @@ await verifyOgCover("writing", archiveHtml);
 try {
   const nodes = parseJsonLdNodes(archiveHtml);
   const types = new Set(nodes.map((n) => n["@type"]));
-  const ok = types.has("CollectionPage") && types.has("ItemList") && types.has("BreadcrumbList");
-  record("jsonld:writing", ok, JSON.stringify({ types: [...types] }));
+  const hasDeprecated = types.has("HowTo") || types.has("FAQPage");
+  const ok = !hasDeprecated && types.has("CollectionPage") && types.has("ItemList") && types.has("BreadcrumbList");
+  record("jsonld:writing", ok, JSON.stringify({ types: [...types], hasDeprecated }));
 } catch (err) {
   record("jsonld:writing", false, String(err));
 }

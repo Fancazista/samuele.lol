@@ -1,9 +1,9 @@
 # Live Schema.org JSON-LD graph
 
 ## Sub-features
-- Homepage (`/`): `@graph` containing `ProfilePage`, `Person`, `WebSite`, and `SoftwareSourceCode`
-- Writing archive (`/writing/`): `@graph` containing `CollectionPage`, `ItemList`, and `BreadcrumbList`
-- Published articles (`/writing/<slug>/`): `@graph` containing `TechArticle` (`inLanguage: "en"`, `wordCount`, `timeRequired`, `1200x630` `image`) and `BreadcrumbList`
+- Homepage (`/`): `@graph` containing `ProfilePage`, `Person`, `WebSite`, and `SoftwareSourceCode` (for `projects` with `https://github.com/` URLs)
+- Writing archive (`/writing/`): `@graph` containing `CollectionPage`, `ItemList`, `BreadcrumbList`, plus `Person` and `WebSite` refs
+- Published articles (`/writing/<slug>/`): `@graph` containing `TechArticle` (`inLanguage: "en"`, `wordCount`, `timeRequired`, `1200x630` `image`, optional `about` `SoftwareSourceCode` when `repo` is set), `BreadcrumbList`, plus `Person` and `WebSite` refs
 - Zero deprecated `HowTo` or `FAQPage` nodes on any checked page
 
 ## How to get to it (user POV)
