@@ -1,0 +1,53 @@
+name: Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.172.3"
+          extended: true
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install devDependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint DESIGN.md
+        run: bun run lint:design
+
+      - name: Verify DESIGN.md contrast and tokens
+        run: python3 .agents/skills/verify-design/scripts/check_design.py DESIGN.md
+
+      - name: Verify YAML data and frontmatter
+        run: bun .agents/skills/verify-yaml/scripts/check_yaml.ts
+
+      - name: Build Hugo site
+        run: hugo --gc --minify --cleanDestinationDir
+
+      - name: Verify built site artifacts
+        run: bun .agents/skills/verify-site/scripts/check_site.ts
+
+      - name: Verify writing system (current state)
+        run: bun .agents/skills/verify-writing/scripts/check_writing.ts
+
+      - name: Verify writing system (fixture round-trip)
+        run: bun .agents/skills/verify-writing/scripts/check_writing.ts --with-fixture

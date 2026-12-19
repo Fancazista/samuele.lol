@@ -1,6 +1,9 @@
 # Local agent runtime state (never commit)
 .agents/hooks/
 
+# Dev tooling dependencies (not shipped)
+node_modules/
+
 # Hugo build artifacts
 public/
 resources/_gen/

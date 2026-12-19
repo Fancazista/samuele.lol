@@ -1,0 +1,14 @@
+{
+  "name": "samuele.lol",
+  "private": true,
+  "scripts": {
+    "lint:design": "design.md lint DESIGN.md",
+    "verify:design": "python .agents/skills/verify-design/scripts/check_design.py DESIGN.md",
+    "verify:yaml": "bun .agents/skills/verify-yaml/scripts/check_yaml.ts",
+    "verify:site": "bun .agents/skills/verify-site/scripts/check_site.ts",
+    "verify:writing": "bun .agents/skills/verify-writing/scripts/check_writing.ts --with-fixture"
+  },
+  "devDependencies": {
+    "@google/design.md": "0.4.0"
+  }
+}
