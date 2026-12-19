@@ -22,7 +22,7 @@ Defined in `DESIGN.md` (single source of truth for palette, typography, layout, 
 
 - **Custom Theme:** Built from scratch directly inside `layouts/` and `assets/` (no external theme submodule).
 - **Data-Driven Homepage:** Profile info, experience, and featured projects live in structured data files (`data/` or `hugo.toml`) so content is decoupled from templates and easy to maintain or fork.
-  - **Name & Role:** Samuele Lucariello — Full Stack Developer.
+  - **Name & Role:** Samuele Lucariello — Software Engineer.
   - **About:** Passionate about technology and the AI ecosystem, currently focused on AI, with a restless builder mindset (e.g., *"Always shipping."*).
   - **Links:**
     - GitHub: `https://github.com/Fancazista`
@@ -54,7 +54,7 @@ This repository is **public and open source**:
 
 - **Never commit:** `.agents/hooks/`, local editor configs, API keys, private emails (use `hey@samuele.lol`), or unpublished sensitive drafts (`draft: true` files are still visible in public Git history).
 - **Ignored Build Artifacts:** Ensure `public/`, `resources/_gen/`, and `.hugo_build.lock` stay in `.gitignore`.
-- **Licensing:** Code and templates are MIT-licensed; personal bio, images, and written articles under `content/` remain all rights reserved.
+- **Licensing:** Code, templates, stylesheets, `DESIGN.md`, and `.agents/skills/` are MIT-licensed (see `LICENSE`); personal content (`content/`, `data/profile.yaml`, personal images, and avatar) remains all rights reserved.
 - **Code Conventions:** Use English for all code, filenames, CSS classes, comments, and commit messages.
 
 ---
