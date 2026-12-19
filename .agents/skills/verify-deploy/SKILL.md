@@ -11,6 +11,8 @@ Verifies the live production deployment of `samuele.lol` (default `https://samue
 
 No local server required. Checks run directly against the deployed HTTPS origin from the repository root using Bun (`1.4.4+`).
 
+For GitHub Actions deploys, keep verification and deployment in one workflow (`.github/workflows/verify.yml`): compute `should_deploy` via `git diff --name-only "$BEFORE" "$AFTER"` (falling back to `true` if `git cat-file -e "$BEFORE^{commit}"` fails on force-push), upload `./public` only when deploying, and gate the `deploy` job on `if: needs.verify.outputs.should_deploy == 'true'` rather than duplicating build/verify steps in a second workflow.
+
 ## Doctor
 
 Read-only check confirming Bun, network reachability, and live origin response:
