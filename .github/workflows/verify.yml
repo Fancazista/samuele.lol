@@ -127,6 +127,14 @@ jobs:
           name: site-public
           path: public/
 
+      - name: Inject IndexNow key file
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -n "$INDEXNOW_KEY" ]; then
+            printf '%s' "$INDEXNOW_KEY" > "public/${INDEXNOW_KEY}.txt"
+          fi
+
       - name: Deploy ./public to Cloudflare Workers Static Assets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -1,7 +1,7 @@
 {{- $p := hugo.Data.profile.profile -}}
 {{- $desc := printf "%s — %s" $p.name $p.role -}}
 {{- if and .IsHome $p.about -}}
-  {{- $desc = $p.about -}}
+  {{- $desc = printf "%s — %s. %s" $p.name $p.role $p.about -}}
 {{- else if .Description -}}
   {{- $desc = .Description -}}
 {{- end -}}

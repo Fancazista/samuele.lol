@@ -39,3 +39,12 @@
 
 /site.webmanifest
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+
+/writing/*.md
+  Content-Type: text/markdown; charset=utf-8
