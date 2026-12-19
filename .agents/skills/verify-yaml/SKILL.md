@@ -1,11 +1,11 @@
 ---
 name: verify-yaml
-description: Verify YAML syntax in data/ and content/ frontmatter plus the Hugo site.Data.profile contract using native Bun.YAML. Use when editing data/profile.yaml, adding Hugo data files, or authoring Markdown posts with YAML frontmatter.
+description: Verify YAML syntax in data/ and content/ frontmatter plus the Hugo hugo.Data.profile contract using native Bun.YAML. Use when editing data/profile.yaml, adding Hugo data files, or authoring Markdown posts with YAML frontmatter.
 ---
 
 # Verify YAML
 
-Validates YAML files consumed by Hugo v0.146+ (`site.Data.*` under `data/` and YAML frontmatter under `content/`) using Bun's native `Bun.YAML.parse` API (zero npm dependencies). Also runs `hugo --gc --minify` when `hugo` and `hugo.toml` are available.
+Validates YAML files consumed by Hugo v0.158+ (`hugo.Data.*` under `data/` and YAML frontmatter under `content/`) using Bun's native `Bun.YAML.parse` API (zero npm dependencies). Also runs `hugo --gc --minify --cleanDestinationDir` when `hugo` and `hugo.toml` are available.
 
 ## Launch
 
@@ -28,7 +28,7 @@ Ready state: Bun version printed, `Bun.YAML: object`, `data/profile.yaml` exists
 
 ## Drive
 
-Run the YAML syntax and Hugo `site.Data.profile` contract checker from the repository root:
+Run the YAML syntax and Hugo `hugo.Data.profile` contract checker from the repository root:
 
 ```sh
 bun .agents/skills/verify-yaml/scripts/check_yaml.ts /tmp/verify-yaml-evidence.json
@@ -41,7 +41,7 @@ Pass condition: exit `0`, `"ok": true`, `"failed": 0`.
 When `hugo` and `hugo.toml` exist, follow with:
 
 ```sh
-hugo --gc --minify
+hugo --gc --minify --cleanDestinationDir
 ```
 
 ## Evidence
