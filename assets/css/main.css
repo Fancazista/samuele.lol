@@ -748,7 +748,6 @@ a.entry-title:hover .ext-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color 150ms ease-out;
 }
 
 .theme-switcher button:hover {

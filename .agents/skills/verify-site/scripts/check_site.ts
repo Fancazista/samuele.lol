@@ -38,8 +38,9 @@ for (const file of requiredFiles) {
 }
 
 const listDir = (dir: string) => (existsSync(dir) ? readdirSync(dir) : []);
-const cssFiles = listDir("public/css").filter((f) => /^main\.min\..+\.css$/.test(f));
-record("single-css-asset", cssFiles.length === 1, cssFiles.join(", ") || "none");
+const indexHtmlForCss = existsSync("public/index.html") ? readFileSync("public/index.html", "utf8") : "";
+const inlineCssMatch = indexHtmlForCss.match(/<style>([\s\S]+?)<\/style>/i);
+record("inline-css", Boolean(inlineCssMatch && inlineCssMatch[1].length > 1000), inlineCssMatch ? `${inlineCssMatch[1].length} bytes inlined` : "missing");
 
 const jsFiles = listDir("public/js").filter((f) => /^theme\.min\..+\.js$/.test(f));
 record("single-js-asset", jsFiles.length === 1, jsFiles.join(", ") || "none");

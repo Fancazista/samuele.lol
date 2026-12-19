@@ -83,5 +83,5 @@
 {{- if and (ne .Kind "404") (or .IsHome .IsSection .IsPage) }}
   {{ partial "jsonld.html" . }}
 {{- end }}
-{{- $css := resources.Get "css/main.css" | minify | fingerprint -}}
-<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- $css := resources.Get "css/main.css" | minify -}}
+<style>{{ $css.Content | safeCSS }}</style>
