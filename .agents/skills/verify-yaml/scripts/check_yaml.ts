@@ -87,7 +87,6 @@ function checkProfileContract(data: unknown): CheckResult {
   };
 }
 
-// 1. Validate all YAML files in data/
 if (existsSync("data")) {
   const dataGlob = new Glob("data/**/*.{yaml,yml}");
   const dataFiles = Array.from(dataGlob.scanSync(".")).sort();
@@ -117,7 +116,6 @@ if (existsSync("data")) {
   });
 }
 
-// 2. Validate YAML frontmatter in content/**/*.md if content/ exists
 if (existsSync("content")) {
   const mdGlob = new Glob("content/**/*.md");
   const mdFiles = Array.from(mdGlob.scanSync(".")).sort();

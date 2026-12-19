@@ -135,9 +135,9 @@ uv run scripts/update_clients.py \
 
 This setup is built for personal experiments, coding sessions, and prototyping, not production hosting.
 
-- **Colab limits apply.** "Free" here means using Colab Free T4 or compute units already included in a Google subscription you already pay for. Session timeouts, idle disconnects, and fair-use caps still apply.
+- **Colab limits apply.** "Free" here means using Colab Free T4 or compute units included in a Google subscription you already pay for. Session timeouts, idle disconnects, and fair-use caps still apply.
 - **Ephemeral URLs.** Cloudflare Quick Tunnel generates a new `trycloudflare.com` URL on each session restart, so you re-run `update_clients.py` when starting fresh.
-- **Single-session benchmarks.** Treat the `≈48 tok/s` vs `≈26 tok/s` comparison as a directional measurement, not a controlled multi-run benchmark.
+- **Single-session benchmarks.** Treat the `≈48 tok/s` versus `≈26 tok/s` comparison as a directional measurement, not a controlled multi-run benchmark.
 - **Strata compatibility.** Strata only accepts its pinned Qwen4 builds (Unsloth `UD-*` or ISTA-DASLab `GSQ-RCO-*`). Other quantizers stay on `llama.cpp`.
 
 ## Source code

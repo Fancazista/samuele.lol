@@ -114,7 +114,7 @@ This site deploys automatically to **Cloudflare Workers + Workers Static Assets*
 - **Config:** [`cloudflare.config.ts`](cloudflare.config.ts) (assets-only Worker, `htmlHandling: "auto-trailing-slash"`, `notFoundHandling: "404-page"`, custom domain `samuele.lol`).
 - **Headers:** [`static/_headers`](static/_headers) is copied to `public/_headers` with security headers and immutable caching for `/css/*`, `/js/*`, and `/fonts/*`.
 - **CI/CD workflow:** [`.github/workflows/verify.yml`](.github/workflows/verify.yml) checks out full history (`fetch-depth: 0` for `enableGitInfo = true`), builds and verifies on every push/PR to `main`, uploads `./public` only when site files change (or on manual `workflow_dispatch`), deploys via `node ./node_modules/cf/bin/cf deploy ./public`, and runs `check_deploy.ts` against the live URL.
-- **GitHub environment & secrets:** create a `production` environment in **Settings → Environments** with:
+- **GitHub environment & secrets:** create a `production` environment in **Settings > Environments** with:
   - `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID
   - `CLOUDFLARE_API_TOKEN`: scoped token with Account `Workers Scripts: Edit` and Zone `Workers Routes: Edit`, `DNS: Edit`, `Zone: Read` for your domain only
 - **Deploy URL for forks:** update `environment.url` and `DEPLOY_URL` in [`.github/workflows/verify.yml`](.github/workflows/verify.yml) to match your domain.

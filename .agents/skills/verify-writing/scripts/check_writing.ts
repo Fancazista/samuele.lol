@@ -61,7 +61,6 @@ function verifyCommon(dest: string) {
   record("archive:back-link", archiveHtml.includes("← back"), archiveHtml.includes("← back") ? "found" : "missing");
   record("home:exists", homeHtml.length > 0, `${homeHtml.length} bytes`);
 
-  // Archive OG cover check
   const archHasSummaryLarge = /<meta name="?twitter:card"? content="?summary_large_image"?/i.test(archiveHtml);
   const archOgMatch = archiveHtml.match(/<meta property="?og:image"? content="?([^" >]+)"?/i);
   const archOgUrl = archOgMatch?.[1] ?? "";
@@ -69,7 +68,6 @@ function verifyCommon(dest: string) {
   const archOgOk = Boolean(archHasSummaryLarge && archOgUrl && existsSync(archOgFile) && readFileSync(archOgFile).length > 0);
   record("archive:og-cover", archOgOk, JSON.stringify({ url: archOgUrl, summaryLarge: archHasSummaryLarge, fileExists: archOgOk }));
 
-  // Archive JSON-LD check (CollectionPage + ItemList + BreadcrumbList)
   const archLdMatch = archiveHtml.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/i);
   if (!archLdMatch) {
     record("archive:jsonld-collection", false, "missing application/ld+json script");
@@ -179,7 +177,6 @@ function verifyPost(dest: string, slug: string, expectedTitle: string) {
     }
   }
 
-  // Article OG cover + article:tag check
   const postHasSummaryLarge = /<meta name="?twitter:card"? content="?summary_large_image"?/i.test(articleHtml);
   const postOgMatch = articleHtml.match(/<meta property="?og:image"? content="?([^" >]+)"?/i);
   const postOgUrl = postOgMatch?.[1] ?? "";

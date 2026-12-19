@@ -11,7 +11,6 @@
   {{- with $p.links.github }}{{ $sameAs = $sameAs | append . }}{{ end -}}
   {{- with $p.links.x }}{{ $sameAs = $sameAs | append . }}{{ end -}}
 
-  {{- /* Derive knowsAbout directly from existing profile data (experience + projects stack) */ -}}
   {{- $knowsAbout := slice -}}
   {{- range $data.experience -}}
     {{- range .stack -}}
@@ -71,7 +70,6 @@
 
   {{- $graph = $graph | append $profilePage $person $website -}}
 
-  {{- /* Emit SoftwareSourceCode entries for projects with GitHub URLs */ -}}
   {{- range $data.projects -}}
     {{- $projUrl := default "" .url -}}
     {{- if hasPrefix $projUrl "https://github.com/" -}}
@@ -201,7 +199,6 @@
     )) -}}
   {{- end -}}
 
-  {{- /* Optional front-matter-driven SoftwareSourceCode reference */ -}}
   {{- with .Params.repo -}}
     {{- $repo := dict
       "@type" "SoftwareSourceCode"

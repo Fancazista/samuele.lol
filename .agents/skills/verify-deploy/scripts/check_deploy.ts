@@ -119,7 +119,6 @@ async function verifyOgCover(label: string, html: string) {
         return `${base.origin}${parsed.pathname}${parsed.search}`;
       }
     } catch {
-      // fall through to raw imgUrl
     }
     return imgUrl;
   })();
@@ -134,7 +133,6 @@ async function verifyOgCover(label: string, html: string) {
   );
 }
 
-// 1. Core routes & security headers
 const coreRoutes = ["/", "/writing/", "/llms.txt", "/robots.txt", "/sitemap.xml", "/index.xml", "/writing/index.xml"];
 const bodyByPath = new Map<string, string>();
 for (const path of coreRoutes) {
@@ -157,7 +155,6 @@ for (const path of coreRoutes) {
   }
 }
 
-// 2. Homepage OG cover + @graph JSON-LD
 const homeHtml = bodyByPath.get("/") ?? "";
 await verifyOgCover("home", homeHtml);
 try {
@@ -175,7 +172,6 @@ try {
   record("jsonld:home", false, String(err));
 }
 
-// 3. Writing archive OG cover + @graph JSON-LD
 const archiveHtml = bodyByPath.get("/writing/") ?? "";
 await verifyOgCover("writing", archiveHtml);
 try {
@@ -188,7 +184,6 @@ try {
   record("jsonld:writing", false, String(err));
 }
 
-// 4. Published articles (OG cover, JSON-LD, article:tag, Markdown sibling)
 for (const slug of listPublishedSlugs()) {
   const route = `/writing/${slug}/`;
   const { res, text: html } = await fetchText(route);
@@ -229,7 +224,6 @@ for (const slug of listPublishedSlugs()) {
   record(`http:${route}index.md`, mdRes.status === 200 && mdText.startsWith("# "), `status=${mdRes.status}, bytes=${mdText.length}`);
 }
 
-// 5. Missing route returns 404 with noindex
 const { res: notFoundRes, text: notFoundHtml } = await fetchText("/this-page-should-not-exist-404-check/");
 const notFoundOk = notFoundRes.status === 404 && /name="?robots"? content="?noindex"?/i.test(notFoundHtml);
 record("http:404-noindex", notFoundOk, `status=${notFoundRes.status}`);

@@ -7,7 +7,6 @@
 {{- $siteHost := strings.TrimSuffix "/" (strings.TrimPrefix "https://" (strings.TrimPrefix "http://" site.BaseURL)) -}}
 {{- $alt := cond .IsHome (printf "%s — %s" $p.name $p.role) (printf "%s — %s" .Title $p.name) -}}
 
-{{- /* 1. Check page bundle cover.* resource */ -}}
 {{- with .Resources.GetMatch "cover.*" -}}
   {{- $cover := .Fill "1200x630 webp q85 Center" -}}
   {{- return (dict
@@ -20,7 +19,6 @@
   ) -}}
 {{- end -}}
 
-{{- /* 2. Check explicit front matter image */ -}}
 {{- with .Params.image -}}
   {{- $imgParam := . -}}
   {{- if or (hasPrefix $imgParam "http://") (hasPrefix $imgParam "https://") -}}
@@ -65,7 +63,6 @@
   {{- end -}}
 {{- end -}}
 
-{{- /* 3. Build-time generated 1200x630 PNG via Hugo native images.Text + images.Overlay */ -}}
 {{- $canvas := resources.Get "images/og-canvas.png" -}}
 {{- $cursorSm := resources.Get "images/og-cursor-sm.png" -}}
 {{- $cursorLg := resources.Get "images/og-cursor-lg.png" -}}
@@ -83,7 +80,6 @@
 
 {{- if .IsHome -}}
   {{- $target = "og/home.png" -}}
-  {{- /* Top label: site host + small block cursor */ -}}
   {{- $filters = $filters | append (images.Text $siteHost (dict
     "color" "#a1a1a1"
     "size" 20
@@ -95,7 +91,6 @@
     {{- $cursorX := add 84 (mul (len $siteHost) 12) 10 -}}
     {{- $filters = $filters | append (images.Overlay . $cursorX 84) -}}
   {{- end -}}
-  {{- /* Main identity title + large cursor */ -}}
   {{- $filters = $filters | append (images.Text $p.name (dict
     "color" "#ffffff"
     "size" 54
@@ -107,7 +102,6 @@
     {{- $nameOffset := add 84 (mul (len $p.name) 33) 12 -}}
     {{- $filters = $filters | append (images.Overlay . $nameOffset 216) -}}
   {{- end -}}
-  {{- /* Role subtitle */ -}}
   {{- $filters = $filters | append (images.Text $p.role (dict
     "color" "#ededed"
     "size" 28
@@ -115,7 +109,6 @@
     "y" 296
     "font" $interSemi
   )) -}}
-  {{- /* Concise about line */ -}}
   {{- $aboutWrapped := partial "wrap-text.html" (dict "text" $p.about "width" 76 "maxLines" 3) -}}
   {{- $filters = $filters | append (images.Text $aboutWrapped (dict
     "color" "#a1a1a1"
@@ -125,7 +118,6 @@
     "y" 358
     "font" $interReg
   )) -}}
-  {{- /* Bottom bar */ -}}
   {{- $bottomLeft := cond (ne $p.location "") (printf "%s · %s" $p.role $p.location) $p.role -}}
   {{- $filters = $filters | append (images.Text $bottomLeft (dict
     "color" "#a1a1a1"
@@ -201,12 +193,10 @@
   )) -}}
 
 {{- else -}}
-  {{- /* Article / regular page */ -}}
   {{- $slug := strings.TrimPrefix "/" (strings.TrimSuffix "/" .RelPermalink) -}}
   {{- if not $slug -}}{{- $slug = .File.ContentBaseName -}}{{- end -}}
   {{- $target = printf "og/%s.png" $slug -}}
 
-  {{- /* Top brand row: section / site host + cursor */ -}}
   {{- $topLabel := $siteHost -}}
   {{- if .Section -}}
     {{- $topLabel = printf "%s / %s" $siteHost .Section -}}
@@ -223,7 +213,6 @@
     {{- $filters = $filters | append (images.Overlay . $cursorX 84) -}}
   {{- end -}}
 
-  {{- /* Adaptive title wrapping and sizing so long titles never clip */ -}}
   {{- $titleLen := len .Title -}}
   {{- $titleSize := 52 -}}
   {{- $wrapWidth := 32 -}}
@@ -250,7 +239,6 @@
     "font" $interSemi
   )) -}}
 
-  {{- /* Optional short bottom metadata line: date · reading time */ -}}
   {{- $metaLeft := printf "%s · %d min read" (.Date.Format "2006-01-02") .ReadingTime -}}
   {{- $filters = $filters | append (images.Text $metaLeft (dict
     "color" "#a1a1a1"

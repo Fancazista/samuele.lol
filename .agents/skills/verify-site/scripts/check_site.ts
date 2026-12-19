@@ -53,7 +53,6 @@ const data = Bun.YAML.parse(profileRaw) as {
 
 const html = existsSync("public/index.html") ? readFileSync("public/index.html", "utf8") : "";
 
-// JSON-LD check (@graph: ProfilePage + Person + WebSite + SoftwareSourceCode)
 const ldMatches = [...html.matchAll(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/gi)];
 if (ldMatches.length === 0) {
   record("jsonld-profile-page", false, "missing application/ld+json script");
@@ -116,7 +115,6 @@ if (ldMatches.length === 0) {
   );
 }
 
-// OG cover image checks (homepage)
 const hasSummaryLarge = /<meta name="?twitter:card"? content="?summary_large_image"?/i.test(html);
 const ogImgMatch = html.match(/<meta property="?og:image"? content="?([^" >]+)"?/i);
 const ogWidthOk = /<meta property="?og:image:width"? content="?1200"?/i.test(html);
@@ -135,7 +133,6 @@ record(
   JSON.stringify({ url: ogUrl, summaryLarge: hasSummaryLarge, w1200: ogWidthOk, h630: ogHeightOk, fileExists: ogFileOk })
 );
 
-// Content parity against data/profile.yaml
 const expectedStrings = [
   data.profile.name,
   data.profile.role,
@@ -150,7 +147,6 @@ record(
   missing.length === 0 ? `${expectedStrings.length} strings matched` : `missing: ${missing.join(" | ")}`
 );
 
-// Avatar WebP srcset (1x/2x/3x) or initials fallback
 const hasSourceAvatar = listDir("assets/images").some((f) => /^avatar\./i.test(f));
 if (hasSourceAvatar) {
   const webpFiles = listDir("public/images").filter((f) => /\.webp$/i.test(f));
@@ -168,7 +164,6 @@ if (hasSourceAvatar) {
   record("avatar-fallback", ok, ok ? "initials fallback rendered" : "missing .avatar container");
 }
 
-// Security + immutable cache headers
 const headers = existsSync("public/_headers") ? readFileSync("public/_headers", "utf8") : "";
 const requiredHeaders = [
   "X-Content-Type-Options: nosniff",
@@ -183,7 +178,6 @@ record(
   missingHeaders.length === 0 ? "all required directives present" : `missing: ${missingHeaders.join(" | ")}`
 );
 
-// Guard against stale `hugo server` output leaking localhost or livereload into public/
 const prodFiles = ["public/index.html", "public/sitemap.xml", "public/robots.txt", "public/llms.txt"];
 const leaks = prodFiles.filter((f) => {
   if (!existsSync(f)) return false;

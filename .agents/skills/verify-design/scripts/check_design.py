@@ -16,7 +16,6 @@ OUT_PATH = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 PROFILE_PATH = Path("data/profile.yaml")
 
 def load_allowed_urls() -> tuple[str, ...]:
-    """Derive allowed external URLs from data/profile.yaml so forks work without editing this script."""
     if PROFILE_PATH.is_file():
         profile_text = PROFILE_PATH.read_text(encoding="utf-8")
         urls = sorted(set(re.findall(r"https?://[^\s)\]>'\"]+", profile_text)))
