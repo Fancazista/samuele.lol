@@ -197,7 +197,7 @@ try {
     const slug = `verify-fixture-${Date.now()}`;
     const title = "Verification Fixture Article";
     fixturePath = join("content", "writing", `${slug}.md`);
-    tempDir = mkdtempSync(join(tmpdir(), "samuele-verify-writing-"));
+    tempDir = mkdtempSync(join(tmpdir(), "portfolio-verify-writing-"));
 
     const fixtureContent = `---
 title: ${title}
@@ -209,12 +209,11 @@ tags:
 draft: false
 ---
 
-Inline \`code\` and [link](https://samuele.lol/).
+Inline \`code\` and [link](https://example.com/).
 
 \`\`\`go
 package main
 
-// hello comment
 func main() {
   println("ok")
 }

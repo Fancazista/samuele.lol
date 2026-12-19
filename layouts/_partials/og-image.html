@@ -92,7 +92,8 @@
     "font" $monoReg
   )) -}}
   {{- with $cursorSm -}}
-    {{- $filters = $filters | append (images.Overlay . 228 84) -}}
+    {{- $cursorX := add 84 (mul (len $siteHost) 12) 10 -}}
+    {{- $filters = $filters | append (images.Overlay . $cursorX 84) -}}
   {{- end -}}
   {{- /* Main identity title + large cursor */ -}}
   {{- $filters = $filters | append (images.Text $p.name (dict
@@ -133,10 +134,11 @@
     "y" 534
     "font" $monoReg
   )) -}}
+  {{- $hostX := sub 1116 (mul (len $siteHost) 12) -}}
   {{- $filters = $filters | append (images.Text $siteHost (dict
     "color" "#ededed"
     "size" 20
-    "x" 980
+    "x" $hostX
     "y" 534
     "font" $monoBold
   )) -}}
@@ -154,7 +156,8 @@
     "font" $monoReg
   )) -}}
   {{- with $cursorSm -}}
-    {{- $filters = $filters | append (images.Overlay . 228 84) -}}
+    {{- $cursorX := add 84 (mul (len $siteHost) 12) 10 -}}
+    {{- $filters = $filters | append (images.Overlay . $cursorX 84) -}}
   {{- end -}}
   {{- $secTitle := .Title -}}
   {{- $filters = $filters | append (images.Text $secTitle (dict
@@ -256,10 +259,11 @@
     "y" 534
     "font" $monoReg
   )) -}}
+  {{- $hostX := sub 1116 (mul (len $siteHost) 12) -}}
   {{- $filters = $filters | append (images.Text $siteHost (dict
     "color" "#ededed"
     "size" 20
-    "x" 980
+    "x" $hostX
     "y" 534
     "font" $monoBold
   )) -}}

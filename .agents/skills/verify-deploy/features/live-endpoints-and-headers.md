@@ -6,10 +6,10 @@
 - Unknown route returns HTTP `404` with `<meta name="robots" content="noindex">`
 
 ## How to get to it (user POV)
-Request the live URLs on `https://samuele.lol/` (or set `DEPLOY_URL` to a Cloudflare Pages preview URL).
+Request the live URLs on `https://samuele.lol/` (or set `DEPLOY_URL` to a Cloudflare Workers preview URL).
 
 ## Driving it with `check_deploy.ts`
 Run `bun .agents/skills/verify-deploy/scripts/check_deploy.ts [output.json]`. Confirm all `http:*` and `headers:security` checks report `"ok": true`.
 
 ## Gotchas
-- Cloudflare Pages can take 30–60 seconds after a push to `main` to serve the new build; re-run once propagation completes if a fresh check sees stale output.
+- Cloudflare Workers Static Assets propagation can take a few seconds after deployment; re-run once propagation completes if a fresh check sees stale output.

@@ -7,7 +7,7 @@ Personal portfolio and technical writing/research site for **Samuele Lucariello*
 - **Goal:** Present profile, experience, projects, and technical write-ups/research in an ultra-minimal, fast, distraction-free format.
 - **Language:** Everything—site copy, bio, articles, metadata, code, filenames, CSS classes, comments, and commit messages—must be in **English**.
 - **Stack:** Hugo (Static Site Generator), pure semantic HTML5, custom vanilla CSS, Markdown.
-- **Hosting & CI/CD:** Public open-source repository on GitHub, auto-deployed via Cloudflare Pages.
+- **Hosting & CI/CD:** GitHub repository targeting Cloudflare Workers + Workers Static Assets (`cf` 1.0, configured in `cloudflare.config.ts`).
 - **Philosophy:** Zero bloat. No third-party Hugo themes, no CSS frameworks, no unnecessary client-side JavaScript.
 
 ---
@@ -50,7 +50,7 @@ Every build must output clean, machine-readable metadata for search engines and 
 
 ## 5. Repository & Privacy Rules
 
-This repository is **public and open source**:
+Keep these rules whether the repository is private or public:
 
 - **Never commit:** `.agents/hooks/`, local editor configs, API keys, private emails (use `hey@samuele.lol`), or unpublished sensitive drafts (`draft: true` files are still visible in public Git history).
 - **Ignored Build Artifacts:** Ensure `public/`, `resources/_gen/`, and `.hugo_build.lock` stay in `.gitignore`.

@@ -1,32 +1,63 @@
 # samuele.lol
 
-Minimal dual-theme personal portfolio built with Hugo, semantic HTML5, and vanilla CSS/JS.
+Minimal dual-theme personal portfolio and technical writing site built with Hugo, semantic HTML5, and vanilla CSS/JS.
 
-All homepage copy is read from [`data/profile.yaml`](data/profile.yaml). Design tokens live in [`DESIGN.md`](DESIGN.md).
+This repository hosts the live source and content for [samuele.lol](https://samuele.lol). You can fork it, swap in your own profile data and writing, and publish your own site with the same layout, design system, and tooling.
+
+## Features
+
+- Data-driven homepage read from [`data/profile.yaml`](data/profile.yaml) (no personal strings hardcoded in templates)
+- Light, dark, and system themes via CSS custom properties and a tiny pre-paint script (no FOUC)
+- Self-hosted variable WOFF2 fonts (`Inter` and `Geist Mono`)
+- Build-time syntax highlighting via Hugo Chroma (dual-theme, zero client-side JS)
+- Build-time `1200x630` Open Graph cover PNG generation from your profile, site host, and article title
+- Machine-readable outputs: `@graph` JSON-LD (`ProfilePage`, `Person`, `WebSite`, `SoftwareSourceCode`, `CollectionPage`, `ItemList`, `TechArticle`, `BreadcrumbList`), RSS feeds, `sitemap.xml`, `robots.txt`, `/llms.txt`, and Markdown sibling pages (`/writing/<slug>/index.md`)
+- Responsive avatar WebP variants and PNG icons generated at build time, with automatic initials fallback when no avatar exists
 
 ## Prerequisites
 
-- **Hugo Extended** v0.158+ (verified on v0.172.3; uses modern `layouts/_partials/`, `locale`, and `hugo.Data`)
-- **Bun** 1.4.4+ (for YAML verification)
-- **Python** 3.10+ (stdlib only, for design contrast checks)
-- **`design.md` CLI** (`design.md` on `PATH`, for token lint/export)
+- **Hugo Extended** v0.158+ (verified on v0.172.3; uses `layouts/_partials/`, `locale`, and `hugo.Data`)
+- **Bun** 1.4.4+ (installs pinned `@google/design.md` and runs verification scripts)
+- **Python** 3.10+ (stdlib only for design contrast checks; install `Pillow` only if regenerating `static/favicon.ico`)
+
+Install devDependencies once after cloning:
+
+```sh
+bun install
+```
 
 ## Development & Build
 
 ```sh
-# Local dev server
+# Local dev server (includes drafts)
 hugo server -D --disableFastRender
 
 # Production build (outputs to public/)
-hugo --gc --minify
+hugo --gc --minify --cleanDestinationDir
 ```
 
 Build outputs include:
 - `public/index.html` and `public/404.html`
 - `public/writing/index.html` and `public/writing/index.xml`
-- `public/writing/<slug>/index.html` and `public/writing/<slug>/index.md` (when posts exist)
+- `public/writing/<slug>/index.html` and `public/writing/<slug>/index.md`
+- `public/og/*.png` (`1200x630` generated Open Graph covers)
 - `public/sitemap.xml`, `public/robots.txt`, and `public/index.xml`
 - `public/llms.txt` (generated from `hugo.Data.profile` and published writing)
+
+## Make It Yours (Forking)
+
+Fork the repository, clone it, and replace the personal data with your own:
+
+1. **Profile & copy:** edit [`data/profile.yaml`](data/profile.yaml) with your `name`, `role`, `location`, `about`, `email`, `links` (`github`, `x`, `email`), `experience`, `projects`, and `education`.
+2. **Site URL & title:** update `baseURL` and `title` in [`hugo.toml`](hugo.toml). Open Graph covers and `site.webmanifest` derive the host from `baseURL` automatically.
+3. **Avatar & icons:** replace `assets/images/avatar.jpeg` with your image (`jpg`, `jpeg`, `png`, or `webp`), or delete it to fall back to your initials. If you use an avatar image, regenerate `static/favicon.ico`:
+   ```sh
+   bun run generate:icons
+   ```
+   (Requires Python `Pillow`: `pip install pillow`.)
+4. **Writing:** remove or replace existing posts under `content/writing/` (see [License & Attribution](#license--attribution)).
+5. **Deploy config:** update `worker.name` and `worker.domains` in [`cloudflare.config.ts`](cloudflare.config.ts), or delete it if hosting elsewhere.
+6. **Optional styling:** adjust tokens in [`DESIGN.md`](DESIGN.md) and [`assets/css/main.css`](assets/css/main.css), and update `background_color` / `theme_color` in [`assets/site.webmanifest`](assets/site.webmanifest) if changing colors.
 
 ## Writing
 
@@ -44,41 +75,69 @@ draft: false
 ---
 ```
 
+Optional frontmatter fields supported by templates:
+- `lastmod`: updated ISO date for `article:modified_time` and `dateModified`
+- `image`: explicit Open Graph cover path or URL (or place `cover.*` inside a page bundle)
+- `repo`, `repoName`, `license`, `programmingLanguage`: emits a `SoftwareSourceCode` node on the article's `TechArticle` JSON-LD
+
 Notes:
-- Keep unpublished sensitive drafts out of Git history (do not commit `draft: true` files containing private material).
-- Fenced code blocks use Hugo's build-time Chroma highlighter (`noClasses = false`) styled for both light and dark modes in `assets/css/main.css` with zero client-side highlighting JS.
+- Never commit sensitive `draft: true` files to a public repository; drafts remain visible in Git history.
+- Fenced code blocks use Hugo's build-time Chroma highlighter (`noClasses = false`) styled for both light and dark modes in `assets/css/main.css`.
 - When zero published posts exist, the homepage hides the `writing` nav link and preview section, and `/writing/` shows a minimal empty state.
 
-## Verification
+## Scripts & Verification
 
-Run from the repository root:
+Run from the repository root (`.github/workflows/verify.yml` runs these on `main` pushes and PRs):
+
+| Command | Purpose |
+| --- | --- |
+| `bun run lint:design` | Lint [`DESIGN.md`](DESIGN.md) with pinned `@google/design.md` |
+| `bun run verify:design` | Check dual-theme WCAG contrast and token integrity |
+| `bun run verify:yaml` | Validate `data/*.yaml` and `content/**/*.md` frontmatter |
+| `bun run verify:site` | Verify built `public/` artifacts, avatar, theme switcher, and JSON-LD |
+| `bun run verify:writing` | End-to-end writing check with a temporary fixture article |
+| `bun run generate:icons` | Regenerate `static/favicon.ico` from `assets/images/avatar.*` |
+
+After deploying, verify the live site with:
 
 ```sh
-design.md lint DESIGN.md
-python .agents/skills/verify-design/scripts/check_design.py DESIGN.md
-bun .agents/skills/verify-yaml/scripts/check_yaml.ts
-hugo --gc --minify
+DEPLOY_URL=https://your-domain.example bun .agents/skills/verify-deploy/scripts/check_deploy.ts
 ```
 
-(On macOS/Linux, substitute `python3` if `python` is unavailable.)
+(On macOS/Linux, substitute `python3` if `python` is unavailable when calling Python scripts directly.)
 
-## Cloudflare Workers Static Assets
+## Deployment (Cloudflare Workers Static Assets)
 
-This site targets **Cloudflare Workers + Workers Static Assets** via Cloudflare CLI (`cf` 1.0):
+This site targets **Cloudflare Workers + Workers Static Assets** via Cloudflare CLI (`cf` 1.0), though any static host that serves `public/` works:
 
 - **Config:** [`cloudflare.config.ts`](cloudflare.config.ts) (assets-only Worker, `htmlHandling: "auto-trailing-slash"`, `notFoundHandling: "404-page"`, custom domain `samuele.lol`).
-- **Headers:** [`static/_headers`](static/_headers) is copied to `public/_headers` with conservative security headers and immutable caching for fingerprinted `/css/*`, `/js/*`, and optional `/fonts/*`.
-- **Build command:** `hugo --gc --minify`
+- **Headers:** [`static/_headers`](static/_headers) is copied to `public/_headers` with security headers and immutable caching for `/css/*`, `/js/*`, and `/fonts/*`.
+- **Build command:** `hugo --gc --minify --cleanDestinationDir`
 - **Build output directory:** `public`
 - **Environment variable:** `HUGO_VERSION` = `0.172.3` (or current Extended release)
 
-> Note: `cloudflare.config.ts` does not accept `assets.directory`. When deploying with `cf` 1.0, supply `./public` as the static asset source (via `cf init` / Build Output v1 / Workers Builds), and note `cf` requires Node.js LTS (not Bun) to load `cloudflare.config.ts`. Install `cf` with `npm install --global cf@latest`, sign in with `cf auth login`, and preview/deploy only when ready (`cf deploy --dry-run` / `cf deploy`).
+> Note: `cloudflare.config.ts` does not accept `assets.directory`. When deploying with `cf` 1.0, supply `./public` as the static asset source (via `cf init` / Build Output v1 / Workers Builds), and note `cf` requires Node.js LTS (not Bun) to load `cloudflare.config.ts`. Install `cf` with `npm install --global cf@latest`, sign in with `cf auth login`, and preview/deploy when ready (`cf deploy --dry-run` / `cf deploy`).
 
-## Forking
+## Repository Layout
 
-Edit `data/profile.yaml` with your own profile, links, experience, projects, and education, and update `baseURL` and `title` in `hugo.toml` and `worker.name` / `worker.domains` in `cloudflare.config.ts`. Templates do not hardcode personal strings. To add your avatar, drop a source image at `assets/images/avatar.<ext>` (JPG, PNG, or WebP); if absent, the header falls back to your initials automatically.
+```text
+.
+├── assets/          # CSS, theme JS, fonts (TTF for OG images), avatar, webmanifest
+├── content/writing/ # Markdown articles and section index
+├── data/            # Structured homepage data (profile.yaml)
+├── layouts/         # Custom Hugo templates, partials, OG generator, JSON-LD, llms.txt
+├── scripts/         # generate_icons.py (multi-size favicon.ico CLI)
+├── static/          # _headers, favicon.ico, self-hosted WOFF2 fonts
+├── .agents/skills/  # Portable verification scripts and skill docs
+├── .github/         # CI verification workflow
+├── DESIGN.md        # Design system tokens and rules
+├── cloudflare.config.ts
+└── hugo.toml
+```
 
-## License
+## License & Attribution
 
 - **Code, templates, stylesheets, `DESIGN.md`, and `.agents/skills/`:** MIT License (see [`LICENSE`](LICENSE)).
-- **Personal content (`data/profile.yaml`, `content/`, personal images/avatar):** All rights reserved.
+- **Personal content (`data/profile.yaml`, `content/`, personal images/avatar):** Copyright (c) 2026 Samuele Lucariello, All Rights Reserved. Do not republish or reuse personal content; replace or remove it in your fork.
+
+If you build your own portfolio from this repository, keep the MIT license notice and please include a credit link back to [samuele.lol](https://samuele.lol) or this repository so people know the design and code originate here.

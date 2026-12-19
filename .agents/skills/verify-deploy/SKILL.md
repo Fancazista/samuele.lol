@@ -1,6 +1,6 @@
 ---
 name: verify-deploy
-description: Verify the live deployed samuele.lol site over HTTPS — HTTP statuses, security/cache headers, 1200x630 Open Graph cover PNGs, summary_large_image cards, @graph JSON-LD (zero deprecated HowTo/FAQPage), RSS, llms.txt, Markdown sibling output, and 404 noindex. Use after pushing to main or deploying to Cloudflare Pages.
+description: Verify the live deployed samuele.lol site over HTTPS — HTTP statuses, security/cache headers, 1200x630 Open Graph cover PNGs, summary_large_image cards, @graph JSON-LD (zero deprecated HowTo/FAQPage), RSS, llms.txt, Markdown sibling output, and 404 noindex. Use after pushing to main or deploying to Cloudflare Workers Static Assets.
 ---
 
 # Verify deploy
@@ -47,7 +47,7 @@ Save proof artifacts outside the repository working tree so they survive cleanup
 - macOS/Linux: `/tmp/verify-deploy-evidence.json`
 - Windows PowerShell: `$env:TEMP\verify-deploy-evidence.json`
 
-Proof standard: run against the real deployed origin after Cloudflare Pages finishes publishing. Verify the evidence file exists after the run.
+Proof standard: run against the real deployed origin after Cloudflare Workers finishes publishing. Verify the evidence file exists after the run.
 
 ## Cleanup
 
