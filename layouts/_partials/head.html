@@ -5,9 +5,14 @@
 {{- else if .Description -}}
   {{- $desc = .Description -}}
 {{- end -}}
+{{- $pageTitle := cond .IsHome (printf "%s — %s" $p.name $p.role) (printf "%s — %s" .Title $p.name) -}}
+{{- $og := false -}}
+{{- if ne .Kind "404" -}}
+  {{- $og = partialCached "og-image.html" . .RelPermalink -}}
+{{- end -}}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if .IsHome }}{{ $p.name }} — {{ $p.role }}{{ else }}{{ .Title }} — {{ $p.name }}{{ end }}</title>
+<title>{{ $pageTitle }}</title>
 <meta name="description" content="{{ $desc }}">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Crect x='11' y='8' width='10' height='16' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,7 +28,7 @@
 {{ with .OutputFormats.Get "MARKDOWN" -}}
   <link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Title }} (Markdown)">
 {{- end }}
-<meta property="og:title" content="{{ if .IsHome }}{{ $p.name }} — {{ $p.role }}{{ else }}{{ .Title }} — {{ $p.name }}{{ end }}">
+<meta property="og:title" content="{{ $pageTitle }}">
 <meta property="og:description" content="{{ $desc }}">
 {{- if ne .Kind "404" }}
 <meta property="og:url" content="{{ .Permalink }}">
@@ -35,21 +40,36 @@
 <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">
 {{- end }}
 <meta property="article:author" content="{{ $p.name }}">
+{{- range .Params.tags }}
+<meta property="article:tag" content="{{ . }}">
+{{- end }}
 {{- end }}
 <meta property="og:site_name" content="{{ $p.name }}">
-{{- with partialCached "avatar.html" . }}
+{{- if $og }}
+<meta property="og:image" content="{{ $og.url }}">
+<meta property="og:image:width" content="{{ $og.width }}">
+<meta property="og:image:height" content="{{ $og.height }}">
+<meta property="og:image:type" content="{{ $og.type }}">
+<meta property="og:image:alt" content="{{ $og.alt }}">
+<meta name="twitter:card" content="{{ if $og.isLarge }}summary_large_image{{ else }}summary{{ end }}">
+<meta name="twitter:image" content="{{ $og.url }}">
+<meta name="twitter:image:alt" content="{{ $og.alt }}">
+{{- else }}
+  {{- with partialCached "avatar.html" . }}
 <meta property="og:image" content="{{ .Permalink }}">
 <meta property="og:image:width" content="{{ .Width }}">
 <meta property="og:image:height" content="{{ .Height }}">
+<meta property="og:image:type" content="{{ .MediaType.Type }}">
 <meta property="og:image:alt" content="{{ $p.name }}">
 <meta name="twitter:image" content="{{ .Permalink }}">
 <meta name="twitter:image:alt" content="{{ $p.name }}">
-{{- end }}
+  {{- end }}
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="{{ if .IsHome }}{{ $p.name }} — {{ $p.role }}{{ else }}{{ .Title }} — {{ $p.name }}{{ end }}">
+{{- end }}
+<meta name="twitter:title" content="{{ $pageTitle }}">
 <meta name="twitter:description" content="{{ $desc }}">
 {{ partial "theme-init.html" . }}
-{{- if or .IsHome .IsPage }}
+{{- if and (ne .Kind "404") (or .IsHome .IsSection .IsPage) }}
   {{ partial "jsonld.html" . }}
 {{- end }}
 {{- $css := resources.Get "css/main.css" | minify | fingerprint -}}

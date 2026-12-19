@@ -60,6 +60,35 @@ function verifyCommon(dest: string) {
   record("exists:writing/index.xml", existsSync(writingRss), `${rssXml.length} bytes`);
   record("archive:back-link", archiveHtml.includes("← back"), archiveHtml.includes("← back") ? "found" : "missing");
   record("home:exists", homeHtml.length > 0, `${homeHtml.length} bytes`);
+
+  // Archive OG cover check
+  const archHasSummaryLarge = /<meta name="?twitter:card"? content="?summary_large_image"?/i.test(archiveHtml);
+  const archOgMatch = archiveHtml.match(/<meta property="?og:image"? content="?([^" >]+)"?/i);
+  const archOgUrl = archOgMatch?.[1] ?? "";
+  const archOgFile = archOgUrl ? join(dest, archOgUrl.replace(/^https?:\/\/[^/]+\//, "")) : "";
+  const archOgOk = Boolean(archHasSummaryLarge && archOgUrl && existsSync(archOgFile) && readFileSync(archOgFile).length > 0);
+  record("archive:og-cover", archOgOk, JSON.stringify({ url: archOgUrl, summaryLarge: archHasSummaryLarge, fileExists: archOgOk }));
+
+  // Archive JSON-LD check (CollectionPage + ItemList + BreadcrumbList)
+  const archLdMatch = archiveHtml.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/i);
+  if (!archLdMatch) {
+    record("archive:jsonld-collection", false, "missing application/ld+json script");
+  } else {
+    try {
+      const ld = JSON.parse(archLdMatch[1]) as Record<string, unknown>;
+      const nodes = Array.isArray(ld["@graph"]) ? (ld["@graph"] as Array<Record<string, unknown>>) : [ld];
+      const hasCollection = nodes.some((n) => n["@type"] === "CollectionPage");
+      const hasItemList = nodes.some((n) => n["@type"] === "ItemList");
+      const hasBreadcrumb = nodes.some((n) => n["@type"] === "BreadcrumbList");
+      record(
+        "archive:jsonld-collection",
+        hasCollection && hasItemList && hasBreadcrumb,
+        JSON.stringify({ collection: hasCollection, itemList: hasItemList, breadcrumb: hasBreadcrumb })
+      );
+    } catch (err) {
+      record("archive:jsonld-collection", false, String(err));
+    }
+  }
 }
 
 function verifyEmptyState(dest: string) {
@@ -116,16 +145,48 @@ function verifyPost(dest: string, slug: string, expectedTitle: string) {
   } else {
     try {
       const ld = JSON.parse(ldMatch[1]) as Record<string, unknown>;
-      const valid =
-        ld["@type"] === "TechArticle" &&
-        ld["headline"] === expectedTitle &&
-        typeof ld["datePublished"] === "string" &&
-        typeof ld["url"] === "string";
-      record("post:jsonld-tech-article", valid, JSON.stringify({ type: ld["@type"], headline: ld["headline"] }));
+      const nodes = Array.isArray(ld["@graph"]) ? (ld["@graph"] as Array<Record<string, unknown>>) : [ld];
+      const article = nodes.find((n) => n["@type"] === "TechArticle");
+      const breadcrumb = nodes.find((n) => n["@type"] === "BreadcrumbList");
+      const img = article?.["image"] as Record<string, unknown> | undefined;
+      const valid = Boolean(
+        article &&
+          article["headline"] === expectedTitle &&
+          typeof article["datePublished"] === "string" &&
+          typeof article["url"] === "string" &&
+          article["inLanguage"] === "en" &&
+          typeof article["wordCount"] === "number" &&
+          typeof article["timeRequired"] === "string" &&
+          img &&
+          img["@type"] === "ImageObject" &&
+          img["width"] === 1200 &&
+          img["height"] === 630 &&
+          breadcrumb
+      );
+      record(
+        "post:jsonld-tech-article",
+        valid,
+        JSON.stringify({
+          type: article?.["@type"],
+          headline: article?.["headline"],
+          hasImage: Boolean(img?.["url"]),
+          hasBreadcrumb: Boolean(breadcrumb),
+          hasAboutRepo: Boolean((article?.["about"] as Record<string, unknown> | undefined)?.["codeRepository"]),
+        })
+      );
     } catch (err) {
       record("post:jsonld-tech-article", false, String(err));
     }
   }
+
+  // Article OG cover + article:tag check
+  const postHasSummaryLarge = /<meta name="?twitter:card"? content="?summary_large_image"?/i.test(articleHtml);
+  const postOgMatch = articleHtml.match(/<meta property="?og:image"? content="?([^" >]+)"?/i);
+  const postOgUrl = postOgMatch?.[1] ?? "";
+  const postOgFile = postOgUrl ? join(dest, postOgUrl.replace(/^https?:\/\/[^/]+\//, "")) : "";
+  const postOgOk = Boolean(postHasSummaryLarge && postOgUrl && existsSync(postOgFile) && readFileSync(postOgFile).length > 0);
+  record("post:og-cover", postOgOk, JSON.stringify({ url: postOgUrl, summaryLarge: postHasSummaryLarge, fileExists: postOgOk }));
+  record("post:article-tag-meta", /<meta property="?article:tag"? content="?[^">]+"?/i.test(articleHtml), "article:tag meta present");
 }
 
 let tempDir = "";

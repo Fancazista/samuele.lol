@@ -9,6 +9,10 @@ tags:
   - llama-cpp
   - strata
   - open-source
+repo: "https://github.com/Fancazista/colab-run-llm"
+repoName: "colab-run-llm"
+license: "https://opensource.org/licenses/MIT"
+programmingLanguage: "Python"
 draft: false
 ---
 

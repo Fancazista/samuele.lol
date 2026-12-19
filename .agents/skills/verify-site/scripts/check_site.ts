@@ -47,33 +47,87 @@ const data = Bun.YAML.parse(profileRaw) as {
 
 const html = existsSync("public/index.html") ? readFileSync("public/index.html", "utf8") : "";
 
-// JSON-LD check (Person + WebSite)
+// JSON-LD check (@graph: ProfilePage + Person + WebSite + SoftwareSourceCode)
 const ldMatches = [...html.matchAll(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/gi)];
 if (ldMatches.length === 0) {
+  record("jsonld-profile-page", false, "missing application/ld+json script");
   record("jsonld-person", false, "missing application/ld+json script");
   record("jsonld-website", false, "missing application/ld+json script");
+  record("jsonld-software-source-code", false, "missing application/ld+json script");
 } else {
-  let personOk = false;
-  let personDetails = "missing Person JSON-LD";
-  let websiteOk = false;
-  let websiteDetails = "missing WebSite JSON-LD";
+  let nodes: Array<Record<string, unknown>> = [];
+  let parseErr = "";
   for (const m of ldMatches) {
     try {
       const ld = JSON.parse(m[1]) as Record<string, unknown>;
-      if (ld["@type"] === "Person") {
-        personOk = ld["name"] === data.profile.name && ld["jobTitle"] === data.profile.role;
-        personDetails = JSON.stringify({ type: ld["@type"], name: ld["name"], hasImage: Boolean(ld["image"]) });
-      } else if (ld["@type"] === "WebSite") {
-        websiteOk = ld["name"] === data.profile.name && typeof ld["url"] === "string";
-        websiteDetails = JSON.stringify({ type: ld["@type"], name: ld["name"], url: ld["url"] });
+      if (Array.isArray(ld["@graph"])) {
+        nodes = nodes.concat(ld["@graph"] as Array<Record<string, unknown>>);
+      } else {
+        nodes.push(ld);
       }
     } catch (err) {
-      personDetails = String(err);
+      parseErr = String(err);
     }
   }
-  record("jsonld-person", personOk, personDetails);
-  record("jsonld-website", websiteOk, websiteDetails);
+  const hasDeprecated = nodes.some((n) => n["@type"] === "HowTo" || n["@type"] === "FAQPage");
+  record("jsonld-no-deprecated-types", !hasDeprecated, hasDeprecated ? "found HowTo or FAQPage" : "none");
+
+  const profilePage = nodes.find((n) => n["@type"] === "ProfilePage");
+  record(
+    "jsonld-profile-page",
+    Boolean(profilePage && profilePage["mainEntity"]),
+    profilePage ? JSON.stringify({ type: profilePage["@type"], id: profilePage["@id"] }) : parseErr || "missing ProfilePage"
+  );
+
+  const person = nodes.find((n) => n["@type"] === "Person");
+  const personOk = Boolean(person && person["name"] === data.profile.name && person["jobTitle"] === data.profile.role);
+  record(
+    "jsonld-person",
+    personOk,
+    person
+      ? JSON.stringify({
+          type: person["@type"],
+          name: person["name"],
+          hasImage: Boolean(person["image"]),
+          knowsAboutCount: Array.isArray(person["knowsAbout"]) ? person["knowsAbout"].length : 0,
+        })
+      : parseErr || "missing Person JSON-LD"
+  );
+
+  const website = nodes.find((n) => n["@type"] === "WebSite");
+  const websiteOk = Boolean(website && website["name"] === data.profile.name && typeof website["url"] === "string");
+  record(
+    "jsonld-website",
+    websiteOk,
+    website ? JSON.stringify({ type: website["@type"], name: website["name"], url: website["url"] }) : parseErr || "missing WebSite JSON-LD"
+  );
+
+  const repos = nodes.filter((n) => n["@type"] === "SoftwareSourceCode");
+  record(
+    "jsonld-software-source-code",
+    repos.length >= 1,
+    repos.length >= 1 ? JSON.stringify(repos.map((r) => ({ name: r["name"], codeRepository: r["codeRepository"] }))) : "missing SoftwareSourceCode"
+  );
 }
+
+// OG cover image checks (homepage)
+const hasSummaryLarge = /<meta name="?twitter:card"? content="?summary_large_image"?/i.test(html);
+const ogImgMatch = html.match(/<meta property="?og:image"? content="?([^" >]+)"?/i);
+const ogWidthOk = /<meta property="?og:image:width"? content="?1200"?/i.test(html);
+const ogHeightOk = /<meta property="?og:image:height"? content="?630"?/i.test(html);
+const ogTypeOk = /<meta property="?og:image:type"? content="?image\/(png|webp|jpeg)"?/i.test(html);
+const ogAltOk = /<meta property="?og:image:alt"? content="?[^">]+"?/i.test(html);
+const twImgOk = /<meta name="?twitter:image"? content="?[^">]+"?/i.test(html);
+const twAltOk = /<meta name="?twitter:image:alt"? content="?[^">]+"?/i.test(html);
+const ogUrl = ogImgMatch?.[1] ?? "";
+const ogRelPath = ogUrl.replace(/^https?:\/\/[^/]+\//, "");
+const ogLocalPath = join("public", ogRelPath);
+const ogFileOk = Boolean(ogUrl && existsSync(ogLocalPath) && readFileSync(ogLocalPath).length > 0);
+record(
+  "og-cover-home",
+  hasSummaryLarge && ogWidthOk && ogHeightOk && ogTypeOk && ogAltOk && twImgOk && twAltOk && ogFileOk,
+  JSON.stringify({ url: ogUrl, summaryLarge: hasSummaryLarge, w1200: ogWidthOk, h630: ogHeightOk, fileExists: ogFileOk })
+);
 
 // Content parity against data/profile.yaml
 const expectedStrings = [

@@ -1,0 +1,32 @@
+{{- /* Deterministic word-wrap helper for Hugo images.Text (which only breaks on \n).
+     Input: dict "text" string "width" int "maxLines" int (optional, 0 = unlimited) */ -}}
+{{- $text := strings.TrimSpace .text -}}
+{{- $maxWidth := .width -}}
+{{- $maxLines := default 0 .maxLines -}}
+{{- $words := split $text " " -}}
+{{- $lines := slice -}}
+{{- $current := "" -}}
+{{- range $words -}}
+  {{- $w := . -}}
+  {{- if not $w -}}{{- continue -}}{{- end -}}
+  {{- if eq $current "" -}}
+    {{- $current = $w -}}
+  {{- else if le (len (printf "%s %s" $current $w)) $maxWidth -}}
+    {{- $current = printf "%s %s" $current $w -}}
+  {{- else -}}
+    {{- $lines = $lines | append $current -}}
+    {{- $current = $w -}}
+  {{- end -}}
+{{- end -}}
+{{- if ne $current "" -}}
+  {{- $lines = $lines | append $current -}}
+{{- end -}}
+{{- if and (gt $maxLines 0) (gt (len $lines) $maxLines) -}}
+  {{- $kept := first $maxLines $lines -}}
+  {{- $last := index $kept (sub $maxLines 1) -}}
+  {{- if gt (len $last) 3 -}}
+    {{- $last = printf "%s…" (strings.TrimRight " .,:;-" (substr $last 0 (sub (len $last) 1))) -}}
+  {{- end -}}
+  {{- $lines = (first (sub $maxLines 1) $kept) | append $last -}}
+{{- end -}}
+{{- return (delimit $lines "\n") -}}

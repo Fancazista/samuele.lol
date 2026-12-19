@@ -1,15 +1,36 @@
-{{- $p := hugo.Data.profile.profile -}}
+{{- $data := hugo.Data.profile -}}
+{{- $p := $data.profile -}}
+{{- $base := site.BaseURL -}}
+{{- $personId := printf "%s#person" $base -}}
+{{- $websiteId := printf "%s#website" $base -}}
+{{- $og := partialCached "og-image.html" . .RelPermalink -}}
+{{- $graph := slice -}}
+
 {{- if .IsHome -}}
   {{- $sameAs := slice -}}
   {{- with $p.links.github }}{{ $sameAs = $sameAs | append . }}{{ end -}}
   {{- with $p.links.x }}{{ $sameAs = $sameAs | append . }}{{ end -}}
+
+  {{- /* Derive knowsAbout directly from existing profile data (experience + projects stack) */ -}}
+  {{- $knowsAbout := slice -}}
+  {{- range $data.experience -}}
+    {{- range .stack -}}
+      {{- if not (in $knowsAbout .) -}}{{- $knowsAbout = $knowsAbout | append . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- range $data.projects -}}
+    {{- range .stack -}}
+      {{- if not (in $knowsAbout .) -}}{{- $knowsAbout = $knowsAbout | append . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+
   {{- $person := dict
-    "@context" "https://schema.org"
     "@type" "Person"
+    "@id" $personId
     "name" $p.name
     "jobTitle" $p.role
     "description" $p.about
-    "url" site.BaseURL
+    "url" $base
     "email" (printf "mailto:%s" $p.email)
     "address" (dict "@type" "PostalAddress" "addressCountry" $p.location)
     "sameAs" $sameAs
@@ -17,35 +38,213 @@
   {{- with partialCached "avatar.html" . -}}
     {{- $person = merge $person (dict "image" .Permalink) -}}
   {{- end -}}
+  {{- if gt (len $knowsAbout) 0 -}}
+    {{- $person = merge $person (dict "knowsAbout" $knowsAbout) -}}
+  {{- end -}}
+
   {{- $website := dict
-    "@context" "https://schema.org"
     "@type" "WebSite"
+    "@id" $websiteId
     "name" $p.name
-    "url" site.BaseURL
+    "url" $base
+    "inLanguage" "en"
+    "publisher" (dict "@id" $personId)
+  -}}
+
+  {{- $profilePage := dict
+    "@type" "ProfilePage"
+    "@id" (printf "%s#profilepage" $base)
+    "url" $base
+    "name" (printf "%s — %s" $p.name $p.role)
+    "inLanguage" "en"
+    "mainEntity" (dict "@id" $personId)
+    "isPartOf" (dict "@id" $websiteId)
+  -}}
+  {{- if $og -}}
+    {{- $profilePage = merge $profilePage (dict "primaryImageOfPage" (dict
+      "@type" "ImageObject"
+      "url" $og.url
+      "width" $og.width
+      "height" $og.height
+    )) -}}
+  {{- end -}}
+
+  {{- $graph = $graph | append $profilePage $person $website -}}
+
+  {{- /* Emit SoftwareSourceCode entries for projects with GitHub URLs */ -}}
+  {{- range $data.projects -}}
+    {{- $projUrl := default "" .url -}}
+    {{- if hasPrefix $projUrl "https://github.com/" -}}
+      {{- $repo := dict
+        "@type" "SoftwareSourceCode"
+        "@id" (printf "%s#project-%s" $base (anchorize .name))
+        "name" .name
+        "description" .description
+        "codeRepository" $projUrl
+        "author" (dict "@id" $personId)
+      -}}
+      {{- with .stack -}}
+        {{- $repo = merge $repo (dict "keywords" (delimit . ", ")) -}}
+      {{- end -}}
+      {{- $graph = $graph | append $repo -}}
+    {{- end -}}
+  {{- end -}}
+
+{{- else if .IsSection -}}
+  {{- $breadcrumbId := printf "%s#breadcrumb" .Permalink -}}
+  {{- $itemListId := printf "%s#itemlist" .Permalink -}}
+
+  {{- $personRef := dict
+    "@type" "Person"
+    "@id" $personId
+    "name" $p.name
+    "url" $base
+  -}}
+  {{- $websiteRef := dict
+    "@type" "WebSite"
+    "@id" $websiteId
+    "name" $p.name
+    "url" $base
     "inLanguage" "en"
   -}}
-<script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
-<script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
-{{- else if .IsPage -}}
-  {{- $author := dict
-    "@type" "Person"
-    "name" $p.name
-    "url" site.BaseURL
+
+  {{- $items := slice -}}
+  {{- range $idx, $entry := .RegularPages.ByDate.Reverse -}}
+    {{- $items = $items | append (dict
+      "@type" "ListItem"
+      "position" (add $idx 1)
+      "url" $entry.Permalink
+      "name" $entry.Title
+    ) -}}
+  {{- end -}}
+
+  {{- $itemList := dict
+    "@type" "ItemList"
+    "@id" $itemListId
+    "numberOfItems" (len $items)
+    "itemListElement" $items
   -}}
+
+  {{- $breadcrumb := dict
+    "@type" "BreadcrumbList"
+    "@id" $breadcrumbId
+    "itemListElement" (slice
+      (dict "@type" "ListItem" "position" 1 "name" "Home" "item" $base)
+      (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink)
+    )
+  -}}
+
+  {{- $collection := dict
+    "@type" "CollectionPage"
+    "@id" (printf "%s#collectionpage" .Permalink)
+    "url" .Permalink
+    "name" .Title
+    "description" (default (printf "Technical writing by %s." $p.name) .Description)
+    "inLanguage" "en"
+    "isPartOf" (dict "@id" $websiteId)
+    "mainEntity" (dict "@id" $itemListId)
+    "breadcrumb" (dict "@id" $breadcrumbId)
+  -}}
+  {{- if $og -}}
+    {{- $collection = merge $collection (dict "primaryImageOfPage" (dict
+      "@type" "ImageObject"
+      "url" $og.url
+      "width" $og.width
+      "height" $og.height
+    )) -}}
+  {{- end -}}
+
+  {{- $graph = $graph | append $collection $itemList $breadcrumb $personRef $websiteRef -}}
+
+{{- else if .IsPage -}}
+  {{- $breadcrumbId := printf "%s#breadcrumb" .Permalink -}}
+  {{- $personRef := dict
+    "@type" "Person"
+    "@id" $personId
+    "name" $p.name
+    "url" $base
+  -}}
+  {{- $websiteRef := dict
+    "@type" "WebSite"
+    "@id" $websiteId
+    "name" $p.name
+    "url" $base
+    "inLanguage" "en"
+  -}}
+
   {{- $article := dict
-    "@context" "https://schema.org"
     "@type" "TechArticle"
+    "@id" (printf "%s#article" .Permalink)
     "headline" .Title
     "description" (default "" .Description)
     "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
     "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
     "url" .Permalink
     "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
-    "author" $author
-    "publisher" $author
+    "author" (dict "@id" $personId)
+    "publisher" (dict "@id" $personId)
+    "isPartOf" (dict "@id" $websiteId)
+    "inLanguage" "en"
+    "wordCount" .WordCount
+    "timeRequired" (printf "PT%dM" .ReadingTime)
+    "breadcrumb" (dict "@id" $breadcrumbId)
   -}}
   {{- with .Params.tags -}}
     {{- $article = merge $article (dict "keywords" (delimit . ", ")) -}}
   {{- end -}}
-<script type="application/ld+json">{{ $article | jsonify | safeJS }}</script>
+  {{- if $og -}}
+    {{- $article = merge $article (dict "image" (dict
+      "@type" "ImageObject"
+      "url" $og.url
+      "width" $og.width
+      "height" $og.height
+    )) -}}
+  {{- end -}}
+
+  {{- /* Optional front-matter-driven SoftwareSourceCode reference */ -}}
+  {{- with .Params.repo -}}
+    {{- $repo := dict
+      "@type" "SoftwareSourceCode"
+      "codeRepository" .
+      "author" (dict "@id" $personId)
+    -}}
+    {{- with $.Params.repoName -}}
+      {{- $repo = merge $repo (dict "name" .) -}}
+    {{- end -}}
+    {{- with $.Params.license -}}
+      {{- $repo = merge $repo (dict "license" .) -}}
+    {{- end -}}
+    {{- with $.Params.programmingLanguage -}}
+      {{- $repo = merge $repo (dict "programmingLanguage" .) -}}
+    {{- end -}}
+    {{- $article = merge $article (dict "about" $repo) -}}
+  {{- end -}}
+
+  {{- $crumbs := slice (dict "@type" "ListItem" "position" 1 "name" "Home" "item" $base) -}}
+  {{- if .Section -}}
+    {{- with site.GetPage (printf "/%s" .Section) -}}
+      {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) -}}
+      {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" 3 "name" $.Title "item" $.Permalink) -}}
+    {{- else -}}
+      {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $crumbs = $crumbs | append (dict "@type" "ListItem" "position" 2 "name" .Title "item" .Permalink) -}}
+  {{- end -}}
+
+  {{- $breadcrumb := dict
+    "@type" "BreadcrumbList"
+    "@id" $breadcrumbId
+    "itemListElement" $crumbs
+  -}}
+
+  {{- $graph = $graph | append $article $breadcrumb $personRef $websiteRef -}}
+{{- end -}}
+
+{{- if gt (len $graph) 0 -}}
+  {{- $schema := dict
+    "@context" "https://schema.org"
+    "@graph" $graph
+  -}}
+<script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
 {{- end -}}
