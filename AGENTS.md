@@ -4,7 +4,7 @@
 - Keep committed files and verification scripts portable and fork-friendly without hardcoded local user paths.
 - Keep company legal names intact as provided rather than truncating suffixes such as `di ...`.
 - Present the primary profile role as `Software Engineer`.
-- Keep the repository private until explicitly asked to make it public.
+- Solo maintainer on `main`: keep branch protection on the `Verify` status check only, without required pull request reviews.
 
 ## Learned Workspace Facts
 
@@ -14,3 +14,5 @@
 - `.agents/skills/` is tracked for forkable verification tooling, while `.agents/hooks/` is local and ignored by Git.
 - `hugo.toml` sets `enableGitInfo = true`, so CI checkouts need `fetch-depth: 0` for `.GitInfo` and `lastmod`.
 - Static deployment targets Cloudflare Workers Static Assets via `cf` 1.0 (Node runtime, not Bun) configured in `cloudflare.config.ts`.
+- CI/CD uses a single `.github/workflows/verify.yml` workflow that builds once, uploads `./public`, and runs a path-gated `Deploy to Cloudflare` job (plus `workflow_dispatch`) against the `production` GitHub environment.
+- `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are scoped strictly to the `production` GitHub environment (restricted to `main`), so `pull_request` runs never access secrets.
