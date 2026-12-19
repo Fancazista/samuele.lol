@@ -213,29 +213,25 @@
     {{- $filters = $filters | append (images.Overlay . $cursorX 84) -}}
   {{- end -}}
 
+  {{- $titlePresets := dict
+    "short" (dict "maxLen" 34 "size" 60 "wrapWidth" 24 "lineSpacing" 16 "y" 216)
+    "medium" (dict "maxLen" 72 "size" 52 "wrapWidth" 32 "lineSpacing" 16 "y" 220)
+    "long" (dict "size" 44 "wrapWidth" 38 "lineSpacing" 12 "y" 180)
+  -}}
   {{- $titleLen := len .Title -}}
-  {{- $titleSize := 52 -}}
-  {{- $wrapWidth := 32 -}}
-  {{- $lineSpacing := 16 -}}
-  {{- $titleY := 220 -}}
-  {{- if le $titleLen 34 -}}
-    {{- $titleSize = 60 -}}
-    {{- $wrapWidth = 24 -}}
-    {{- $lineSpacing = 16 -}}
-    {{- $titleY = 216 -}}
-  {{- else if gt $titleLen 72 -}}
-    {{- $titleSize = 44 -}}
-    {{- $wrapWidth = 38 -}}
-    {{- $lineSpacing = 12 -}}
-    {{- $titleY = 180 -}}
+  {{- $titlePreset := $titlePresets.long -}}
+  {{- if le $titleLen $titlePresets.short.maxLen -}}
+    {{- $titlePreset = $titlePresets.short -}}
+  {{- else if le $titleLen $titlePresets.medium.maxLen -}}
+    {{- $titlePreset = $titlePresets.medium -}}
   {{- end -}}
-  {{- $wrappedTitle := partial "wrap-text.html" (dict "text" .Title "width" $wrapWidth "maxLines" 3) -}}
+  {{- $wrappedTitle := partial "wrap-text.html" (dict "text" .Title "width" $titlePreset.wrapWidth "maxLines" 3) -}}
   {{- $filters = $filters | append (images.Text $wrappedTitle (dict
     "color" "#ffffff"
-    "size" $titleSize
-    "linespacing" $lineSpacing
+    "size" $titlePreset.size
+    "linespacing" $titlePreset.lineSpacing
     "x" 84
-    "y" $titleY
+    "y" $titlePreset.y
     "font" $interSemi
   )) -}}
 
