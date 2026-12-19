@@ -1,19 +1,43 @@
 {{- $p := hugo.Data.profile.profile -}}
-{{- $sameAs := slice -}}
-{{- with $p.links.github }}{{ $sameAs = $sameAs | append . }}{{ end -}}
-{{- with $p.links.x }}{{ $sameAs = $sameAs | append . }}{{ end -}}
-{{- $person := dict
-  "@context" "https://schema.org"
-  "@type" "Person"
-  "name" $p.name
-  "jobTitle" $p.role
-  "description" $p.about
-  "url" site.BaseURL
-  "email" (printf "mailto:%s" $p.email)
-  "address" (dict "@type" "PostalAddress" "addressCountry" $p.location)
-  "sameAs" $sameAs
--}}
-{{- with partialCached "avatar.html" . -}}
-  {{- $person = merge $person (dict "image" .Permalink) -}}
-{{- end -}}
+{{- if .IsHome -}}
+  {{- $sameAs := slice -}}
+  {{- with $p.links.github }}{{ $sameAs = $sameAs | append . }}{{ end -}}
+  {{- with $p.links.x }}{{ $sameAs = $sameAs | append . }}{{ end -}}
+  {{- $person := dict
+    "@context" "https://schema.org"
+    "@type" "Person"
+    "name" $p.name
+    "jobTitle" $p.role
+    "description" $p.about
+    "url" site.BaseURL
+    "email" (printf "mailto:%s" $p.email)
+    "address" (dict "@type" "PostalAddress" "addressCountry" $p.location)
+    "sameAs" $sameAs
+  -}}
+  {{- with partialCached "avatar.html" . -}}
+    {{- $person = merge $person (dict "image" .Permalink) -}}
+  {{- end -}}
 <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+{{- else if .IsPage -}}
+  {{- $author := dict
+    "@type" "Person"
+    "name" $p.name
+    "url" site.BaseURL
+  -}}
+  {{- $article := dict
+    "@context" "https://schema.org"
+    "@type" "TechArticle"
+    "headline" .Title
+    "description" (default "" .Description)
+    "datePublished" (.Date.Format "2006-01-02T15:04:05Z07:00")
+    "dateModified" (.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+    "url" .Permalink
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" .Permalink)
+    "author" $author
+    "publisher" $author
+  -}}
+  {{- with .Params.tags -}}
+    {{- $article = merge $article (dict "keywords" (delimit . ", ")) -}}
+  {{- end -}}
+<script type="application/ld+json">{{ $article | jsonify | safeJS }}</script>
+{{- end -}}

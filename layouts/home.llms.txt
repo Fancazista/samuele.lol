@@ -40,3 +40,12 @@
 - {{ .title }} ({{ .period }}){{ with .detail }} — {{ . }}{{ end }}
 {{- end }}
 {{- end }}
+
+{{- $writing := (where site.RegularPages "Section" "writing").ByDate.Reverse -}}
+{{- if gt (len $writing) 0 }}
+
+## Writing
+{{ range $writing }}
+- [{{ .Title }}]({{ .Permalink }}){{ with .Description }}: {{ . }}{{ end }}
+{{- end }}
+{{- end }}

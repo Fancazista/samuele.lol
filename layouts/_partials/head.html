@@ -14,10 +14,20 @@
 {{ with .OutputFormats.Get "rss" -}}
   <link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $p.name }}">
 {{- end }}
+{{ with .OutputFormats.Get "MARKDOWN" -}}
+  <link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ $.Title }} (Markdown)">
+{{- end }}
 <meta property="og:title" content="{{ if .IsHome }}{{ $p.name }} — {{ $p.role }}{{ else }}{{ .Title }} — {{ $p.name }}{{ end }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:url" content="{{ .Permalink }}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+{{- if .IsPage }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+{{- if ne .Lastmod .Date }}
+<meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">
+{{- end }}
+<meta property="article:author" content="{{ $p.name }}">
+{{- end }}
 <meta property="og:site_name" content="{{ $p.name }}">
 {{- with partialCached "avatar.html" . }}
 <meta property="og:image" content="{{ .Permalink }}">
@@ -27,7 +37,7 @@
 <meta name="twitter:title" content="{{ if .IsHome }}{{ $p.name }} — {{ $p.role }}{{ else }}{{ .Title }} — {{ $p.name }}{{ end }}">
 <meta name="twitter:description" content="{{ $desc }}">
 {{ partial "theme-init.html" . }}
-{{- if .IsHome }}
+{{- if or .IsHome .IsPage }}
   {{ partial "jsonld.html" . }}
 {{- end }}
 {{- $css := resources.Get "css/main.css" | minify | fingerprint -}}

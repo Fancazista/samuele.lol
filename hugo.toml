@@ -21,6 +21,13 @@ disableKinds = ["taxonomy", "term"]
   isPlainText = true
   notAlternative = true
 
+[outputFormats.MARKDOWN]
+  mediaType = "text/markdown"
+  baseName = "index"
+  isPlainText = true
+  notAlternative = false
+
 [outputs]
   home = ["HTML", "RSS", "LLMS"]
   section = ["HTML", "RSS"]
+  page = ["HTML", "MARKDOWN"]

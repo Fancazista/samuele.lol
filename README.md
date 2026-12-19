@@ -23,8 +23,31 @@ hugo --gc --minify
 
 Build outputs include:
 - `public/index.html` and `public/404.html`
+- `public/writing/index.html` and `public/writing/index.xml`
+- `public/writing/<slug>/index.html` and `public/writing/<slug>/index.md` (when posts exist)
 - `public/sitemap.xml`, `public/robots.txt`, and `public/index.xml`
-- `public/llms.txt` (generated from `hugo.Data.profile`)
+- `public/llms.txt` (generated from `hugo.Data.profile` and published writing)
+
+## Writing
+
+Add Markdown articles under `content/writing/<slug>.md` with YAML frontmatter:
+
+```yaml
+---
+title: Your Article Title
+date: 2026-12-19
+description: Concise one-line summary for archive, meta tags, and llms.txt.
+tags:
+  - hugo
+  - systems
+draft: false
+---
+```
+
+Notes:
+- Keep unpublished sensitive drafts out of Git history (do not commit `draft: true` files containing private material).
+- Fenced code blocks use Hugo's build-time Chroma highlighter (`noClasses = false`) styled for both light and dark modes in `assets/css/main.css` with zero client-side highlighting JS.
+- When zero published posts exist, the homepage hides the `writing` nav link and preview section, and `/writing/` shows a minimal empty state.
 
 ## Verification
 

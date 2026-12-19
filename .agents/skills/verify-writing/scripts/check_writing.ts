@@ -1,0 +1,217 @@
+#!/usr/bin/env bun
+/**
+ * Verify the Hugo writing/blog subsystem (empty state or populated posts).
+ * Usage:
+ *   bun .agents/skills/verify-writing/scripts/check_writing.ts [--with-fixture] [output.json]
+ * Env:
+ *   HUGO_BIN  Path to hugo binary (defaults to "hugo" on PATH)
+ */
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+interface CheckResult {
+  name: string;
+  ok: boolean;
+  details: string;
+}
+
+const args = process.argv.slice(2);
+const withFixture = args.includes("--with-fixture");
+const outputPath = args.find((a) => !a.startsWith("--")) ?? "";
+const hugoBin = process.env.HUGO_BIN || "hugo";
+
+const results: CheckResult[] = [];
+const record = (name: string, ok: boolean, details: string) => {
+  results.push({ name, ok, details });
+};
+
+function readText(path: string): string {
+  return existsSync(path) ? readFileSync(path, "utf8") : "";
+}
+
+function listPublishedPosts(): string[] {
+  if (!existsSync("content/writing")) return [];
+  return readdirSync("content/writing")
+    .filter((f) => f.endsWith(".md") && f !== "_index.md")
+    .sort()
+    .map((f) => {
+      const raw = readText(join("content/writing", f));
+      const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (!match) return f;
+      try {
+        const fm = Bun.YAML.parse(match[1]) as { draft?: boolean };
+        return fm?.draft === true ? "" : f;
+      } catch {
+        return f;
+      }
+    })
+    .filter(Boolean);
+}
+
+function verifyCommon(dest: string) {
+  const writingIndex = join(dest, "writing", "index.html");
+  const writingRss = join(dest, "writing", "index.xml");
+  const homeHtml = readText(join(dest, "index.html"));
+  const archiveHtml = readText(writingIndex);
+  const rssXml = readText(writingRss);
+
+  record("exists:writing/index.html", existsSync(writingIndex), `${archiveHtml.length} bytes`);
+  record("exists:writing/index.xml", existsSync(writingRss), `${rssXml.length} bytes`);
+  record("archive:back-link", archiveHtml.includes("← back"), archiveHtml.includes("← back") ? "found" : "missing");
+  record("home:exists", homeHtml.length > 0, `${homeHtml.length} bytes`);
+}
+
+function verifyEmptyState(dest: string) {
+  const homeHtml = readText(join(dest, "index.html"));
+  const archiveHtml = readText(join(dest, "writing", "index.html"));
+  const llmsTxt = readText(join(dest, "llms.txt"));
+
+  record(
+    "empty:home-hides-writing-nav",
+    !homeHtml.includes('href="/writing/">writing</a>') && !homeHtml.includes("href=/writing/>writing</a>"),
+    "writing nav hidden when 0 published posts"
+  );
+  record("empty:home-hides-writing-section", !homeHtml.includes('id="writing"') && !homeHtml.includes("id=writing"), "writing section hidden");
+  record("empty:archive-shows-empty-state", archiveHtml.includes("No posts published yet."), "empty-state notice rendered");
+  record("empty:llms-omits-writing", !llmsTxt.includes("## Writing"), "llms.txt omits Writing heading");
+}
+
+function verifyPost(dest: string, slug: string, expectedTitle: string) {
+  const homeHtml = readText(join(dest, "index.html"));
+  const archiveHtml = readText(join(dest, "writing", "index.html"));
+  const articlePath = join(dest, "writing", slug, "index.html");
+  const mdPath = join(dest, "writing", slug, "index.md");
+  const articleHtml = readText(articlePath);
+  const mdText = readText(mdPath);
+  const writingRss = readText(join(dest, "writing", "index.xml"));
+  const rootRss = readText(join(dest, "index.xml"));
+  const llmsTxt = readText(join(dest, "llms.txt"));
+
+  record("post:home-nav-link", homeHtml.includes(`/writing/`) && homeHtml.includes(">writing</a>"), "writing nav link visible");
+  record("post:home-all-posts-link", homeHtml.includes("all posts →"), "all posts → link visible");
+  record("post:archive-lists-entry", archiveHtml.includes(expectedTitle) && archiveHtml.includes(`/writing/${slug}/`), expectedTitle);
+  record("post:article-html-exists", existsSync(articlePath), `${articleHtml.length} bytes`);
+  record("post:article-md-exists", existsSync(mdPath), `${mdText.length} bytes`);
+  record("post:article-md-content", mdText.startsWith(`# ${expectedTitle}`), "Markdown starts with # title");
+  record("post:article-back-link", articleHtml.includes("← back"), "back link rendered");
+  record(
+    "post:og-type-article",
+    /<meta property="?og:type"? content="?article"?/i.test(articleHtml),
+    "og:type=article present"
+  );
+  record(
+    "post:alternate-markdown-link",
+    /type="?text\/markdown"?/i.test(articleHtml),
+    "alternate text/markdown link present"
+  );
+  record("post:chroma-classes", articleHtml.includes("chroma"), "Chroma classes emitted at build time");
+  record("post:writing-rss-contains-url", writingRss.includes(`/writing/${slug}/`), "present in writing/index.xml");
+  record("post:root-rss-contains-url", rootRss.includes(`/writing/${slug}/`), "present in index.xml");
+  record("post:llms-lists-entry", llmsTxt.includes("## Writing") && llmsTxt.includes(expectedTitle), "listed in llms.txt");
+
+  const ldMatch = articleHtml.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/i);
+  if (!ldMatch) {
+    record("post:jsonld-tech-article", false, "missing application/ld+json script");
+  } else {
+    try {
+      const ld = JSON.parse(ldMatch[1]) as Record<string, unknown>;
+      const valid =
+        ld["@type"] === "TechArticle" &&
+        ld["headline"] === expectedTitle &&
+        typeof ld["datePublished"] === "string" &&
+        typeof ld["url"] === "string";
+      record("post:jsonld-tech-article", valid, JSON.stringify({ type: ld["@type"], headline: ld["headline"] }));
+    } catch (err) {
+      record("post:jsonld-tech-article", false, String(err));
+    }
+  }
+}
+
+let tempDir = "";
+let fixturePath = "";
+
+try {
+  if (withFixture) {
+    const slug = `verify-fixture-${Date.now()}`;
+    const title = "Verification Fixture Article";
+    fixturePath = join("content", "writing", `${slug}.md`);
+    tempDir = mkdtempSync(join(tmpdir(), "samuele-verify-writing-"));
+
+    const fixtureContent = `---
+title: ${title}
+date: 2026-12-19
+description: Temporary fixture for verify-writing end-to-end checks.
+tags:
+  - hugo
+  - verification
+draft: false
+---
+
+Inline \`code\` and [link](https://samuele.lol/).
+
+\`\`\`go
+package main
+
+// hello comment
+func main() {
+  println("ok")
+}
+\`\`\`
+`;
+    writeFileSync(fixturePath, fixtureContent, "utf8");
+
+    const build = Bun.spawnSync([hugoBin, "--gc", "--minify", "--cleanDestinationDir", "--destination", tempDir], {
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    const ok = build.exitCode === 0;
+    record(
+      "fixture:hugo-build",
+      ok,
+      ok ? `built into ${tempDir}` : build.stderr.toString("utf8").trim() || `exit ${build.exitCode}`
+    );
+
+    if (ok) {
+      verifyCommon(tempDir);
+      verifyPost(tempDir, slug, title);
+    }
+  } else {
+    const dest = "public";
+    verifyCommon(dest);
+    const published = listPublishedPosts();
+    if (published.length === 0) {
+      verifyEmptyState(dest);
+    } else {
+      const firstSlug = published[0].replace(/\.md$/, "");
+      const raw = readText(join("content/writing", published[0]));
+      const titleMatch = raw.match(/^title:\s*(.+)$/m);
+      const title = titleMatch ? titleMatch[1].trim().replace(/^["']|["']$/g, "") : firstSlug;
+      verifyPost(dest, firstSlug, title);
+    }
+  }
+} finally {
+  if (fixturePath && existsSync(fixturePath)) {
+    rmSync(fixturePath, { force: true });
+  }
+  if (tempDir && existsSync(tempDir)) {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
+const failed = results.filter((r) => !r.ok).length;
+const report = {
+  ok: failed === 0,
+  mode: withFixture ? "fixture" : "current",
+  checked: results.length,
+  failed,
+  results,
+};
+
+const json = JSON.stringify(report, null, 2) + "\n";
+if (outputPath) {
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, json, "utf8");
+}
+console.log(json.trimEnd());
+process.exit(failed === 0 ? 0 : 1);

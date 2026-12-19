@@ -1,0 +1,9 @@
+{{- $src := .Destination | safeURL -}}
+{{- if .Title -}}
+<figure class="article-figure">
+  <img src="{{ $src }}" alt="{{ .Text }}" loading="lazy" decoding="async">
+  <figcaption>{{ .Title }}</figcaption>
+</figure>
+{{- else -}}
+<img src="{{ $src }}" alt="{{ .Text }}" loading="lazy" decoding="async">
+{{- end -}}

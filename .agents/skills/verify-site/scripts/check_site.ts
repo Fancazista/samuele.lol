@@ -15,6 +15,8 @@ const record = (name: string, ok: boolean, details: string) => {
 const requiredFiles = [
   "public/index.html",
   "public/404.html",
+  "public/writing/index.html",
+  "public/writing/index.xml",
   "public/sitemap.xml",
   "public/robots.txt",
   "public/index.xml",
