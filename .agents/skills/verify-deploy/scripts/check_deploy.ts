@@ -144,13 +144,19 @@ for (const path of coreRoutes) {
     const rp = res.headers.get("referrer-policy") ?? "";
     const xfo = res.headers.get("x-frame-options") ?? "";
     const pp = res.headers.get("permissions-policy") ?? "";
+    const hsts = res.headers.get("strict-transport-security") ?? "";
+    const coop = res.headers.get("cross-origin-opener-policy") ?? "";
+    const csp = res.headers.get("content-security-policy") ?? "";
     record(
       "headers:security",
       xcto.toLowerCase() === "nosniff" &&
         rp.toLowerCase() === "strict-origin-when-cross-origin" &&
         xfo.toUpperCase() === "DENY" &&
-        pp.length > 0,
-      JSON.stringify({ xcto, rp, xfo, pp })
+        pp.length > 0 &&
+        hsts.toLowerCase().includes("max-age=") &&
+        coop.toLowerCase() === "same-origin" &&
+        csp.includes("require-trusted-types-for 'script'"),
+      JSON.stringify({ xcto, rp, xfo, pp, hsts, coop, csp })
     );
   }
 }

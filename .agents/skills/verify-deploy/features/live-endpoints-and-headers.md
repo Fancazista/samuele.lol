@@ -2,7 +2,7 @@
 
 ## Sub-features
 - HTTP `200` and non-empty response on `/`, `/writing/`, `/llms.txt`, `/robots.txt`, `/sitemap.xml`, `/index.xml`, `/writing/index.xml`, and each published article + `index.md` sibling (starting with `# `)
-- Security headers on `/`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, and `Permissions-Policy` (`static/_headers` also sets immutable `Cache-Control` on `/css/*`, `/js/*`, and `/fonts/*`)
+- Security headers on `/`: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Strict-Transport-Security`, `Cross-Origin-Opener-Policy: same-origin`, and `Content-Security-Policy` with `require-trusted-types-for 'script'` (`static/_headers` also sets immutable `Cache-Control` on `/css/*`, `/js/*`, and `/fonts/*`)
 - Unknown route returns HTTP `404` with `<meta name="robots" content="noindex">`
 
 ## How to get to it (user POV)
