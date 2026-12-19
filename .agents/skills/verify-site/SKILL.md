@@ -69,4 +69,4 @@ Stop only the HTTP server process you started (by PID/task ID, never by killing 
 
 ## Helpers
 
-- [check_site.ts](scripts/check_site.ts): verifies required files in `public/`, exactly one fingerprinted CSS and JS asset, `Person` JSON-LD JSON validity, `data/profile.yaml` content parity (name, role, companies, projects, stats), avatar `<img>` attributes (`width`, `height`, `alt`) or initials fallback, and `_headers` security/cache directives. Invoke as `bun .agents/skills/verify-site/scripts/check_site.ts [output.json]`.
+- [check_site.ts](scripts/check_site.ts): verifies required files in `public/` (including `writing/index.html`, `writing/index.xml`, and self-hosted `fonts/*.woff2`), exactly one fingerprinted CSS and JS asset, `Person` and `WebSite` JSON-LD validity, `data/profile.yaml` content parity (name, role, companies, projects, stats), avatar `<img>` attributes (`width`, `height`, `alt`) or initials fallback, `_headers` security/cache directives, `no-dev-server-leaks` (`localhost:1313` / `livereload.js`), and `404-noindex-no-canonical`. Invoke as `bun .agents/skills/verify-site/scripts/check_site.ts [output.json]`.

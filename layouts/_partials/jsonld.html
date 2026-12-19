@@ -17,7 +17,15 @@
   {{- with partialCached "avatar.html" . -}}
     {{- $person = merge $person (dict "image" .Permalink) -}}
   {{- end -}}
+  {{- $website := dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" $p.name
+    "url" site.BaseURL
+    "inLanguage" "en"
+  -}}
 <script type="application/ld+json">{{ $person | jsonify | safeJS }}</script>
+<script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
 {{- else if .IsPage -}}
   {{- $author := dict
     "@type" "Person"

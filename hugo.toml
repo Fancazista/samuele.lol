@@ -2,7 +2,7 @@ baseURL = "https://samuele.lol/"
 locale = "en"
 title = "Samuele Lucariello"
 enableRobotsTXT = true
-enableGitInfo = false
+enableGitInfo = true
 disableKinds = ["taxonomy", "term"]
 
 [markup]

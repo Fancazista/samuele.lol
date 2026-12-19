@@ -17,6 +17,8 @@ const requiredFiles = [
   "public/404.html",
   "public/writing/index.html",
   "public/writing/index.xml",
+  "public/fonts/inter-latin.woff2",
+  "public/fonts/geist-mono-latin.woff2",
   "public/sitemap.xml",
   "public/robots.txt",
   "public/index.xml",
@@ -45,21 +47,32 @@ const data = Bun.YAML.parse(profileRaw) as {
 
 const html = existsSync("public/index.html") ? readFileSync("public/index.html", "utf8") : "";
 
-// JSON-LD check
-const ldMatch = html.match(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/i);
-if (!ldMatch) {
+// JSON-LD check (Person + WebSite)
+const ldMatches = [...html.matchAll(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/gi)];
+if (ldMatches.length === 0) {
   record("jsonld-person", false, "missing application/ld+json script");
+  record("jsonld-website", false, "missing application/ld+json script");
 } else {
-  try {
-    const ld = JSON.parse(ldMatch[1]) as Record<string, unknown>;
-    const valid =
-      ld["@type"] === "Person" &&
-      ld["name"] === data.profile.name &&
-      ld["jobTitle"] === data.profile.role;
-    record("jsonld-person", valid, JSON.stringify({ type: ld["@type"], name: ld["name"], hasImage: Boolean(ld["image"]) }));
-  } catch (err) {
-    record("jsonld-person", false, String(err));
+  let personOk = false;
+  let personDetails = "missing Person JSON-LD";
+  let websiteOk = false;
+  let websiteDetails = "missing WebSite JSON-LD";
+  for (const m of ldMatches) {
+    try {
+      const ld = JSON.parse(m[1]) as Record<string, unknown>;
+      if (ld["@type"] === "Person") {
+        personOk = ld["name"] === data.profile.name && ld["jobTitle"] === data.profile.role;
+        personDetails = JSON.stringify({ type: ld["@type"], name: ld["name"], hasImage: Boolean(ld["image"]) });
+      } else if (ld["@type"] === "WebSite") {
+        websiteOk = ld["name"] === data.profile.name && typeof ld["url"] === "string";
+        websiteDetails = JSON.stringify({ type: ld["@type"], name: ld["name"], url: ld["url"] });
+      }
+    } catch (err) {
+      personDetails = String(err);
+    }
   }
+  record("jsonld-person", personOk, personDetails);
+  record("jsonld-website", websiteOk, websiteDetails);
 }
 
 // Content parity against data/profile.yaml
@@ -106,6 +119,27 @@ record(
   "security-and-cache-headers",
   missingHeaders.length === 0,
   missingHeaders.length === 0 ? "all required directives present" : `missing: ${missingHeaders.join(" | ")}`
+);
+
+// Guard against stale `hugo server` output leaking localhost or livereload into public/
+const prodFiles = ["public/index.html", "public/sitemap.xml", "public/robots.txt", "public/llms.txt"];
+const leaks = prodFiles.filter((f) => {
+  if (!existsSync(f)) return false;
+  const content = readFileSync(f, "utf8");
+  return /localhost:1313|livereload\.js/i.test(content);
+});
+record(
+  "no-dev-server-leaks",
+  leaks.length === 0,
+  leaks.length === 0 ? "no localhost:1313 or livereload.js found" : `leaked in: ${leaks.join(", ")}`
+);
+
+const notFoundHtml = existsSync("public/404.html") ? readFileSync("public/404.html", "utf8") : "";
+const notFoundOk = /name="?robots"? content="?noindex"?/i.test(notFoundHtml) && !/rel="?canonical"?/i.test(notFoundHtml);
+record(
+  "404-noindex-no-canonical",
+  notFoundOk,
+  notFoundOk ? "404 has noindex and omits canonical" : "404 missing noindex or still emits canonical"
 );
 
 const failed = results.filter((r) => !r.ok).length;
