@@ -4,10 +4,11 @@
 # Dev tooling dependencies (not shipped)
 node_modules/
 
-# Hugo build artifacts
+# Hugo & Cloudflare build artifacts
 public/
 resources/_gen/
 .hugo_build.lock
+.cloudflare/
 
 # Local editor and OS files
 .vscode/
