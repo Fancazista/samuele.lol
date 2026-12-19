@@ -1,0 +1,207 @@
+#!/usr/bin/env bun
+/**
+ * Post-deploy live HTTP validator for samuele.lol (or any fork via DEPLOY_URL).
+ * Usage:
+ *   bun .agents/skills/verify-deploy/scripts/check_deploy.ts [output.json]
+ * Env:
+ *   DEPLOY_URL  Origin to check (defaults to "https://samuele.lol")
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+
+interface CheckResult {
+  name: string;
+  ok: boolean;
+  details: string;
+}
+
+const baseUrl = (process.env.DEPLOY_URL || "https://samuele.lol").replace(/\/+$/, "");
+const outputPath = process.argv[2] ?? "";
+const results: CheckResult[] = [];
+const record = (name: string, ok: boolean, details: string) => {
+  results.push({ name, ok, details });
+};
+
+function parsePngDimensions(bytes: Uint8Array): { width: number; height: number } | null {
+  // PNG signature (8 bytes) + IHDR length/type (8 bytes) + width (4) + height (4)
+  if (bytes.length < 24) return null;
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  for (let i = 0; i < 8; i++) {
+    if (bytes[i] !== sig[i]) return null;
+  }
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return { width: view.getUint32(16, false), height: view.getUint32(20, false) };
+}
+
+function listPublishedSlugs(): string[] {
+  if (!existsSync("content/writing")) return [];
+  return readdirSync("content/writing")
+    .filter((f) => f.endsWith(".md") && f !== "_index.md")
+    .sort()
+    .filter((f) => {
+      const raw = readFileSync(join("content/writing", f), "utf8");
+      const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (!m) return true;
+      try {
+        return (Bun.YAML.parse(m[1]) as { draft?: boolean })?.draft !== true;
+      } catch {
+        return true;
+      }
+    })
+    .map((f) => f.replace(/\.md$/, ""));
+}
+
+function parseJsonLdNodes(html: string): Array<Record<string, unknown>> {
+  const nodes: Array<Record<string, unknown>> = [];
+  for (const m of html.matchAll(/<script type="?application\/ld\+json"?>([\s\S]*?)<\/script>/gi)) {
+    const ld = JSON.parse(m[1]) as Record<string, unknown>;
+    if (Array.isArray(ld["@graph"])) {
+      nodes.push(...(ld["@graph"] as Array<Record<string, unknown>>));
+    } else {
+      nodes.push(ld);
+    }
+  }
+  return nodes;
+}
+
+async function fetchText(path: string) {
+  const res = await fetch(`${baseUrl}${path}`, { redirect: "follow" });
+  const text = await res.text();
+  return { res, text };
+}
+
+async function verifyOgCover(label: string, html: string) {
+  const hasLarge = /<meta name="?twitter:card"? content="?summary_large_image"?/i.test(html);
+  const imgMatch = html.match(/<meta property="?og:image"? content="?([^" >]+)"?/i);
+  const imgUrl = imgMatch?.[1] ?? "";
+  if (!imgUrl) {
+    record(`og:${label}`, false, "missing og:image meta tag");
+    return;
+  }
+  const fetchUrl = (() => {
+    try {
+      const parsed = new URL(imgUrl);
+      const base = new URL(baseUrl);
+      if (parsed.origin !== base.origin) {
+        return `${base.origin}${parsed.pathname}${parsed.search}`;
+      }
+    } catch {
+      // fall through to raw imgUrl
+    }
+    return imgUrl;
+  })();
+  const res = await fetch(fetchUrl, { redirect: "follow" });
+  const buf = new Uint8Array(await res.arrayBuffer());
+  const dims = parsePngDimensions(buf);
+  const ok = res.status === 200 && hasLarge && buf.length > 0 && dims?.width === 1200 && dims?.height === 630;
+  record(
+    `og:${label}`,
+    ok,
+    JSON.stringify({ url: imgUrl, status: res.status, bytes: buf.length, summaryLarge: hasLarge, dims })
+  );
+}
+
+// 1. Core routes & security headers
+const coreRoutes = ["/", "/writing/", "/llms.txt", "/robots.txt", "/sitemap.xml", "/index.xml", "/writing/index.xml"];
+const bodyByPath = new Map<string, string>();
+for (const path of coreRoutes) {
+  const { res, text } = await fetchText(path);
+  bodyByPath.set(path, text);
+  record(`http:${path}`, res.status === 200 && text.length > 0, `status=${res.status}, bytes=${text.length}`);
+  if (path === "/") {
+    const xcto = res.headers.get("x-content-type-options") ?? "";
+    const rp = res.headers.get("referrer-policy") ?? "";
+    const xfo = res.headers.get("x-frame-options") ?? "";
+    record(
+      "headers:security",
+      xcto.toLowerCase() === "nosniff" && rp.toLowerCase().includes("strict-origin") && xfo.toUpperCase() === "DENY",
+      JSON.stringify({ xcto, rp, xfo })
+    );
+  }
+}
+
+// 2. Homepage OG cover + @graph JSON-LD
+const homeHtml = bodyByPath.get("/") ?? "";
+await verifyOgCover("home", homeHtml);
+try {
+  const nodes = parseJsonLdNodes(homeHtml);
+  const types = new Set(nodes.map((n) => n["@type"]));
+  const hasDeprecated = types.has("HowTo") || types.has("FAQPage");
+  const ok =
+    !hasDeprecated &&
+    types.has("ProfilePage") &&
+    types.has("Person") &&
+    types.has("WebSite") &&
+    types.has("SoftwareSourceCode");
+  record("jsonld:home", ok, JSON.stringify({ types: [...types], hasDeprecated }));
+} catch (err) {
+  record("jsonld:home", false, String(err));
+}
+
+// 3. Writing archive OG cover + @graph JSON-LD
+const archiveHtml = bodyByPath.get("/writing/") ?? "";
+await verifyOgCover("writing", archiveHtml);
+try {
+  const nodes = parseJsonLdNodes(archiveHtml);
+  const types = new Set(nodes.map((n) => n["@type"]));
+  const ok = types.has("CollectionPage") && types.has("ItemList") && types.has("BreadcrumbList");
+  record("jsonld:writing", ok, JSON.stringify({ types: [...types] }));
+} catch (err) {
+  record("jsonld:writing", false, String(err));
+}
+
+// 4. Published articles (OG cover, JSON-LD, article:tag, Markdown sibling)
+for (const slug of listPublishedSlugs()) {
+  const route = `/writing/${slug}/`;
+  const { res, text: html } = await fetchText(route);
+  record(`http:${route}`, res.status === 200 && html.length > 0, `status=${res.status}, bytes=${html.length}`);
+  await verifyOgCover(slug, html);
+  const hasTag = /<meta property="?article:tag"? content="?[^">]+"?/i.test(html);
+  record(`meta:article-tag:${slug}`, hasTag, hasTag ? "present" : "missing");
+  try {
+    const nodes = parseJsonLdNodes(html);
+    const article = nodes.find((n) => n["@type"] === "TechArticle");
+    const hasBreadcrumb = nodes.some((n) => n["@type"] === "BreadcrumbList");
+    const hasDeprecated = nodes.some((n) => n["@type"] === "HowTo" || n["@type"] === "FAQPage");
+    const img = article?.["image"] as Record<string, unknown> | undefined;
+    const ok = Boolean(
+      !hasDeprecated &&
+        article &&
+        article["inLanguage"] === "en" &&
+        typeof article["wordCount"] === "number" &&
+        typeof article["timeRequired"] === "string" &&
+        img?.["width"] === 1200 &&
+        img?.["height"] === 630 &&
+        hasBreadcrumb
+    );
+    record(
+      `jsonld:${slug}`,
+      ok,
+      JSON.stringify({
+        hasArticle: Boolean(article),
+        hasImage: Boolean(img?.["url"]),
+        hasBreadcrumb,
+        hasAboutRepo: Boolean((article?.["about"] as Record<string, unknown> | undefined)?.["codeRepository"]),
+      })
+    );
+  } catch (err) {
+    record(`jsonld:${slug}`, false, String(err));
+  }
+  const { res: mdRes, text: mdText } = await fetchText(`${route}index.md`);
+  record(`http:${route}index.md`, mdRes.status === 200 && mdText.startsWith("# "), `status=${mdRes.status}, bytes=${mdText.length}`);
+}
+
+// 5. Missing route returns 404 with noindex
+const { res: notFoundRes, text: notFoundHtml } = await fetchText("/this-page-should-not-exist-404-check/");
+const notFoundOk = notFoundRes.status === 404 && /name="?robots"? content="?noindex"?/i.test(notFoundHtml);
+record("http:404-noindex", notFoundOk, `status=${notFoundRes.status}`);
+
+const failed = results.filter((r) => !r.ok).length;
+const report = { ok: failed === 0, baseUrl, checked: results.length, failed, results };
+const json = JSON.stringify(report, null, 2) + "\n";
+if (outputPath) {
+  mkdirSync(dirname(outputPath), { recursive: true });
+  writeFileSync(outputPath, json, "utf8");
+}
+console.log(json.trimEnd());
+process.exit(failed === 0 ? 0 : 1);
