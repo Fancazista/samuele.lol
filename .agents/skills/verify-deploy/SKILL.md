@@ -59,4 +59,5 @@ No background processes, ports, or scratch files are created. Do not delete the 
 
 - [check_deploy.ts](scripts/check_deploy.ts): fetches live routes (`/`, `/writing/`, `/writing/<slug>/`, `/llms.txt`, `/robots.txt`, `/sitemap.xml`, `/index.xml`, `/writing/index.xml`, `/writing/<slug>/index.md`, and a missing route for `404`), asserts HTTP status codes, security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`), `1200x630` PNG magic/dimensions for every resolved `og:image`, `twitter:card="summary_large_image"`, `article:tag`, and `@graph` JSON-LD (`ProfilePage`, `Person`, `WebSite`, `SoftwareSourceCode`, `CollectionPage`, `ItemList`, `TechArticle`, `BreadcrumbList`, zero deprecated `HowTo`/`FAQPage`).
   - Usage: `bun .agents/skills/verify-deploy/scripts/check_deploy.ts [output.json]`
+  - Self-test (page-bundle + flat slug discovery): `bun .agents/skills/verify-deploy/scripts/check_deploy.ts --self-test`
   - Optional env var: `DEPLOY_URL` (defaults to `https://samuele.lol`).

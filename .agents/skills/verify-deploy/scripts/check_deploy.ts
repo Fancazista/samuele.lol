@@ -6,7 +6,8 @@
  * Env:
  *   DEPLOY_URL  Origin to check (defaults to "https://samuele.lol")
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 interface CheckResult {
@@ -33,15 +34,15 @@ function parsePngDimensions(bytes: Uint8Array): { width: number; height: number 
   return { width: view.getUint32(16, false), height: view.getUint32(20, false) };
 }
 
-function listPublishedSlugs(): string[] {
-  if (!existsSync("content/writing")) return [];
-  const entries = readdirSync("content/writing", { withFileTypes: true });
+function listPublishedSlugs(writingDir = "content/writing"): string[] {
+  if (!existsSync(writingDir)) return [];
+  const entries = readdirSync(writingDir, { withFileTypes: true });
   const candidates: Array<{ slug: string; filePath: string }> = [];
   for (const entry of entries) {
     if (entry.isFile() && entry.name.endsWith(".md") && entry.name !== "_index.md") {
-      candidates.push({ slug: entry.name.replace(/\.md$/, ""), filePath: join("content/writing", entry.name) });
+      candidates.push({ slug: entry.name.replace(/\.md$/, ""), filePath: join(writingDir, entry.name) });
     } else if (entry.isDirectory()) {
-      const bundleIndex = join("content/writing", entry.name, "index.md");
+      const bundleIndex = join(writingDir, entry.name, "index.md");
       if (existsSync(bundleIndex)) {
         candidates.push({ slug: entry.name, filePath: bundleIndex });
       }
@@ -60,6 +61,27 @@ function listPublishedSlugs(): string[] {
       }
     })
     .map((c) => c.slug);
+}
+
+if (process.argv.includes("--self-test")) {
+  const root = mkdtempSync(join(tmpdir(), "verify-deploy-selftest-"));
+  try {
+    writeFileSync(join(root, "_index.md"), "---\ntitle: Writing\n---\n");
+    writeFileSync(join(root, "flat-pub.md"), "---\ntitle: Flat\ndraft: false\n---\n");
+    writeFileSync(join(root, "flat-draft.md"), "---\ntitle: Draft\ndraft: true\n---\n");
+    mkdirSync(join(root, "bundle-pub"));
+    writeFileSync(join(root, "bundle-pub", "index.md"), "---\ntitle: Bundle\ndraft: false\n---\n");
+    mkdirSync(join(root, "bundle-draft"));
+    writeFileSync(join(root, "bundle-draft", "index.md"), "---\ntitle: Bundle Draft\ndraft: true\n---\n");
+    mkdirSync(join(root, "empty-dir"));
+    const got = listPublishedSlugs(root);
+    const want = ["bundle-pub", "flat-pub"];
+    const ok = JSON.stringify(got) === JSON.stringify(want);
+    console.log(JSON.stringify({ ok, got, want }));
+    process.exit(ok ? 0 : 1);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 }
 
 function parseJsonLdNodes(html: string): Array<Record<string, unknown>> {
