@@ -1,21 +1,51 @@
-name: Verify
+name: Verify & Deploy
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    name: Verify
     runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.changes.outputs.should_deploy }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - name: Check whether deploy is needed
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$EVENT_NAME" != "push" ] || [ "$REF" != "refs/heads/main" ]; then
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only "$BEFORE" "$AFTER" | grep -Eq '^(assets/|content/|data/|layouts/|static/|hugo\.toml$|cloudflare\.config\.ts$|package\.json$|bun\.lock$|\.github/workflows/verify\.yml$)'; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: peaceiris/actions-hugo@v3
         with:
@@ -51,5 +81,61 @@ jobs:
       - name: Verify writing system (current state)
         run: bun .agents/skills/verify-writing/scripts/check_writing.ts
 
+      - name: Upload built site artifact
+        if: steps.changes.outputs.should_deploy == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: site-public
+          path: public/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Verify writing system (fixture round-trip)
         run: bun .agents/skills/verify-writing/scripts/check_writing.ts --with-fixture
+
+  deploy:
+    name: Deploy to Cloudflare
+    needs: verify
+    if: needs.verify.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://samuele.lol
+    env:
+      CF_SEND_TELEMETRY: "false"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+
+      - name: Install devDependencies
+        run: bun install --frozen-lockfile
+
+      - name: Download built site artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: site-public
+          path: public/
+
+      - name: Deploy ./public to Cloudflare Workers Static Assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          node ./node_modules/cf/bin/cf deploy ./public --tag "$SHORT_SHA" --message "Deploy $SHORT_SHA"
+
+      - name: Verify live deployment
+        env:
+          DEPLOY_URL: https://samuele.lol
+        run: bun .agents/skills/verify-deploy/scripts/check_deploy.ts
