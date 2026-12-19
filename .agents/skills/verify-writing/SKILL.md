@@ -83,6 +83,6 @@ Proof standard: run against real Hugo output (`--gc --minify --cleanDestinationD
 
 ## Helpers
 
-- [check_writing.ts](scripts/check_writing.ts): verifies empty-state or populated writing build artifacts, `TechArticle` JSON-LD, Open Graph `article` meta tags, alternate `text/markdown` link, Chroma `.chroma` classes, `index.md` sibling output, RSS feeds, `llms.txt` `## Writing` section, and homepage nav/preview gating.
+- [check_writing.ts](scripts/check_writing.ts): verifies empty-state or populated writing build artifacts, archive `og-cover` + `@graph` JSON-LD (`CollectionPage`, `ItemList`, `BreadcrumbList`), article `TechArticle` JSON-LD (`ImageObject`, `wordCount`, `timeRequired`, `BreadcrumbList`, optional `about` `SoftwareSourceCode`), `1200x630` OG cover + `summary_large_image` tags, Open Graph `article` + `article:tag` meta tags, alternate `text/markdown` link, Chroma `.chroma` classes, `index.md` sibling output, RSS feeds, `llms.txt` `## Writing` section, and homepage nav/preview gating.
   - Usage: `bun .agents/skills/verify-writing/scripts/check_writing.ts [--with-fixture] [output.json]`
   - Optional env var: `HUGO_BIN` (defaults to `hugo` on `PATH`).

@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Validate YAML files in data/ (and YAML frontmatter in content/*.md) using native Bun.YAML.
- * Also validates the Hugo site.Data.profile contract for data/profile.yaml.
+ * Also validates the Hugo hugo.Data.profile contract for data/profile.yaml.
  */
 import { Glob } from "bun";
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";

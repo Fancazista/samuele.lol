@@ -5,7 +5,7 @@
 - Safely skips TOML (`+++`) or frontmatter-less files
 
 ## How to get to it (user POV)
-Add or edit a Markdown article under `content/writing/` (or `content/posts/`).
+Add or edit a Markdown article under `content/writing/`.
 
 ## Driving it with `check_yaml.ts`
 ```powershell
@@ -14,5 +14,5 @@ bun .agents/skills/verify-yaml/scripts/check_yaml.ts "$env:TEMP\verify-yaml-evid
 Expected end state: every `.md` file with YAML frontmatter reports `"kind": "frontmatter", "ok": true`.
 
 ## Gotchas
-- `content/` does not exist in this repo yet; the check activates automatically once articles are added.
+- Optional article frontmatter fields consumed by templates include `tags`, `image`, `repo`, `repoName`, `license`, and `programmingLanguage` (syntax-checked only; schema presence is enforced by `verify-writing`).
 - In Hugo v0.146+, section indexes must be named `_index.md` (branch bundle), not `index.md` (leaf bundle), or child pages vanish.

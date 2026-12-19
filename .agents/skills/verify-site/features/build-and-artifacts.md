@@ -4,6 +4,8 @@
 - Clean Hugo production build with garbage collection, minification, and stale-file cleanup.
 - Required outputs: `index.html`, `404.html`, `writing/index.html`, `writing/index.xml`, `fonts/inter-latin.woff2`, `fonts/geist-mono-latin.woff2`, `sitemap.xml`, `robots.txt`, `index.xml`, `llms.txt`, `_headers`.
 - Single fingerprinted `css/main.min.*.css` and `js/theme.min.*.js`.
+- Build-time `1200x630` OG cover PNG (`public/og/home.png`) referenced by `og:image` and `twitter:image`.
+- `_headers` security and immutable cache directives (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Cache-Control`).
 - No `localhost:1313` or `livereload.js` leaks; `404.html` emits `noindex` and omits `canonical`.
 
 ## How to get to it (user POV)

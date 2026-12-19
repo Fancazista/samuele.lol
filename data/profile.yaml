@@ -1,5 +1,5 @@
 # Structured homepage data for samuele.lol (all copy in English).
-# Consumed by Hugo templates inside layouts/ once implemented.
+# Consumed by Hugo templates inside layouts/.
 
 profile:
   name: Samuele Lucariello

@@ -5,12 +5,12 @@ description: Verify the DESIGN.md design system specification using Google's des
 
 # Verify design
 
-The repository currently holds design and data specs (`DESIGN.md`, `data/profile.yaml`, `GEMINI.md`) with no Hugo templates or `hugo.toml` yet. This skill verifies `DESIGN.md` directly on any OS. Once Hugo templates exist, extend this skill with live browser checks.
+Verifies the `DESIGN.md` design system specification directly on any OS using the local `@google/design.md` devDependency (`bun run lint:design`) and a stdlib Python contrast/URL checker.
 
 ## Launch
 
 There is no dev server for `DESIGN.md`. Run checks from the repository root using:
-- `design.md` on `PATH` (Google's `design.md` CLI)
+- `bun run lint:design` (or `bunx design.md`) from `@google/design.md` in `package.json`
 - `python` or `python3` (stdlib only, no virtualenv or third-party packages)
 
 ## Doctor

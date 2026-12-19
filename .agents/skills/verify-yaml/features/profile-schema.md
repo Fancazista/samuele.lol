@@ -1,13 +1,13 @@
-# `site.Data.profile` contract
+# `hugo.Data.profile` contract
 
 ## Sub-features
-- Required `profile` fields: `name`, `role`, `about`, `email`
+- Required `profile` fields: `name`, `role`, `about`, `email` (optional `location` is also consumed by homepage, `/llms.txt`, JSON-LD, and OG cover)
 - Required `profile.links` fields: `github`, `x`, `email`
 - Non-empty arrays: `experience`, `projects`, `education`
 - Every entry has a string `period` (prevents Hugo integer coercion on bare years like `2026`)
 
 ## How to get to it (user POV)
-Edit `data/profile.yaml`, which feeds the homepage templates via `site.Data.profile`.
+Edit `data/profile.yaml`, which feeds the homepage templates via `hugo.Data.profile`.
 
 ## Driving it with `check_yaml.ts`
 ```powershell

@@ -10,10 +10,10 @@
 Visit `/writing/` directly, or click `writing` / `all posts →` on the homepage when at least one post is published.
 
 ## Driving it with `check_writing.ts` and browser
-- Static (empty state): `bun .agents/skills/verify-writing/scripts/check_writing.ts` checks `exists:writing/index.html`, `archive:back-link`, and `empty:archive-shows-empty-state`.
-- Static (fixture post): add `--with-fixture` to assert `post:archive-lists-entry`.
+- Static (current repo state): `bun .agents/skills/verify-writing/scripts/check_writing.ts` checks `exists:writing/index.html`, `archive:back-link`, `archive:og-cover`, `archive:jsonld-collection`, and automatically runs `empty:archive-shows-empty-state` (when 0 published posts) or `post:archive-lists-entry` (when posts exist, e.g. `colab-run-llm.md`).
+- Static (fixture round-trip): add `--with-fixture` to test an isolated temporary post regardless of repo state.
 - Browser: open `/writing/` at `1280x800` and `375x812`, confirm zero console errors and `scrollWidth <= innerWidth`.
 
 ## Gotchas
 - `content/writing/` uses `_index.md` (branch bundle). Using `index.md` would suppress child posts.
-- `content/writing/` is intentionally kept empty until the first real post is published; use `--with-fixture` to verify populated rendering without committing demo content.
+- Use `--with-fixture` whenever testing a fresh post round-trip without modifying real articles in `content/writing/`.
