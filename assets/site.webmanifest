@@ -1,0 +1,20 @@
+{{- $p := hugo.Data.profile.profile -}}
+{{- $host := strings.TrimSuffix "/" (strings.TrimPrefix "https://" (strings.TrimPrefix "http://" site.BaseURL)) -}}
+{{- $manifest := dict
+  "id" "/"
+  "name" $p.name
+  "short_name" $host
+  "description" (printf "%s — %s" $p.name $p.role)
+  "lang" (default "en" site.Language.Locale)
+  "dir" (default "ltr" site.Language.Direction)
+  "start_url" "/"
+  "scope" "/"
+  "display" "browser"
+  "background_color" "#000000"
+  "theme_color" "#000000"
+  "icons" (slice
+    (dict "src" "/icon-192.png" "sizes" "192x192" "type" "image/png" "purpose" "any")
+    (dict "src" "/icon-512.png" "sizes" "512x512" "type" "image/png" "purpose" "any")
+  )
+-}}
+{{- $manifest | jsonify -}}

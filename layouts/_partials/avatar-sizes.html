@@ -1,0 +1,26 @@
+{{- /* Generates responsive avatar WebP variants (1x/2x/3x + 512px JSON-LD) and
+     cross-device PNG icons at root paths via Hugo Pipes. Returns dict or false. */ -}}
+{{- $src := resources.GetMatch "images/avatar.*" -}}
+{{- if not $src -}}
+  {{- return false -}}
+{{- end -}}
+{{- $s84 := $src.Fill "84x84 webp q85 Center" -}}
+{{- $s168 := $src.Fill "168x168 webp q85 Center" -}}
+{{- $s252 := $src.Fill "252x252 webp q85 Center" -}}
+{{- $s512 := $src.Fill "512x512 webp q85 Center" -}}
+{{- $icon32 := $src.Fill "32x32 png Center" | resources.Copy "favicon-32x32.png" -}}
+{{- $apple180 := $src.Fill "180x180 png Center" | resources.Copy "apple-touch-icon.png" -}}
+{{- $icon192 := $src.Fill "192x192 png Center" | resources.Copy "icon-192.png" -}}
+{{- $icon512 := $src.Fill "512x512 png Center" | resources.Copy "icon-512.png" -}}
+{{- $icon192.Publish -}}
+{{- $icon512.Publish -}}
+{{- return (dict
+  "s84" $s84
+  "s168" $s168
+  "s252" $s252
+  "s512" $s512
+  "icon32" $icon32
+  "apple180" $apple180
+  "icon192" $icon192
+  "icon512" $icon512
+) -}}

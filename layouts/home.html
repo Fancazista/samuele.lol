@@ -7,12 +7,12 @@
     {{- $initials = printf "%s%s" $initials (substr . 0 1) -}}
   {{- end -}}
 {{- end -}}
-{{- $avatar := partialCached "avatar.html" . -}}
+{{- $avatars := partialCached "avatar-sizes.html" . -}}
 {{- $writing := (where site.RegularPages "Section" "writing").ByDate.Reverse -}}
 <header class="identity">
-  {{- with $avatar }}
+  {{- with $avatars }}
   <div class="avatar avatar-photo">
-    <img src="{{ .RelPermalink }}" alt="{{ $p.name }}" width="84" height="84" fetchpriority="high" decoding="async">
+    <img src="{{ .s168.RelPermalink }}" srcset="{{ .s84.RelPermalink }} 1x, {{ .s168.RelPermalink }} 2x, {{ .s252.RelPermalink }} 3x" alt="{{ $p.name }}" width="84" height="84" fetchpriority="high" decoding="async">
   </div>
   {{- else }}
   <div class="avatar" aria-hidden="true">{{ $initials }}</div>

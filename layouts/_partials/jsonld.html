@@ -35,8 +35,8 @@
     "address" (dict "@type" "PostalAddress" "addressCountry" $p.location)
     "sameAs" $sameAs
   -}}
-  {{- with partialCached "avatar.html" . -}}
-    {{- $person = merge $person (dict "image" .Permalink) -}}
+  {{- with partialCached "avatar-sizes.html" . -}}
+    {{- $person = merge $person (dict "image" .s512.Permalink) -}}
   {{- end -}}
   {{- if gt (len $knowsAbout) 0 -}}
     {{- $person = merge $person (dict "knowsAbout" $knowsAbout) -}}

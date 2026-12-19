@@ -24,11 +24,17 @@ const requiredFiles = [
   "public/index.xml",
   "public/llms.txt",
   "public/_headers",
+  "public/favicon.ico",
+  "public/favicon-32x32.png",
+  "public/apple-touch-icon.png",
+  "public/icon-192.png",
+  "public/icon-512.png",
+  "public/site.webmanifest",
 ];
 
 for (const file of requiredFiles) {
   const ok = existsSync(file);
-  record(`exists:${file}`, ok, ok ? `${readFileSync(file, "utf8").length} bytes` : "missing");
+  record(`exists:${file}`, ok, ok ? `${readFileSync(file).length} bytes` : "missing");
 }
 
 const listDir = (dir: string) => (existsSync(dir) ? readdirSync(dir) : []);
@@ -144,17 +150,19 @@ record(
   missing.length === 0 ? `${expectedStrings.length} strings matched` : `missing: ${missing.join(" | ")}`
 );
 
-// Avatar WebP or initials fallback
+// Avatar WebP srcset (1x/2x/3x) or initials fallback
 const hasSourceAvatar = listDir("assets/images").some((f) => /^avatar\./i.test(f));
 if (hasSourceAvatar) {
   const webpFiles = listDir("public/images").filter((f) => /\.webp$/i.test(f));
   const imgTag = html.match(/<img[^>]+>/i)?.[0] ?? "";
+  const hasSrcset = /1x/i.test(imgTag) && /2x/i.test(imgTag) && /3x/i.test(imgTag);
   const ok =
-    webpFiles.length >= 1 &&
+    webpFiles.length >= 4 &&
+    hasSrcset &&
     /width="?84"?/i.test(imgTag) &&
     /height="?84"?/i.test(imgTag) &&
     new RegExp(`alt="?${data.profile.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"?`, "i").test(imgTag);
-  record("avatar-webp", ok, ok ? `${webpFiles[0]} | ${imgTag}` : `webp=${webpFiles.join(",")} img=${imgTag}`);
+  record("avatar-webp", ok, ok ? `${webpFiles.length} webp variants | srcset=1x/2x/3x` : `webp=${webpFiles.length} img=${imgTag}`);
 } else {
   const ok = /class="[^"]*\bavatar\b[^"]*"/.test(html);
   record("avatar-fallback", ok, ok ? "initials fallback rendered" : "missing .avatar container");
