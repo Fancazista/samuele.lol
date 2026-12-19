@@ -16,3 +16,6 @@
 - Static deployment targets Cloudflare Workers Static Assets via `cf` 1.0 (Node runtime, not Bun) configured in `cloudflare.config.ts`.
 - CI/CD uses a single `.github/workflows/verify.yml` workflow that builds once, uploads `./public`, and runs a path-gated `Deploy to Cloudflare` job (plus `workflow_dispatch`) against the `production` GitHub environment.
 - `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are scoped strictly to the `production` GitHub environment (restricted to `main`), so `pull_request` runs never access secrets.
+- Self-hosted subsetted WOFF2 fonts live in `static/fonts/`, while TTF fonts in `assets/fonts/` are used only at build time for Open Graph cover PNGs via `layouts/_partials/og-image.html`.
+- `scripts/generate_icons.py` generates sized icon and favicon assets from `assets/images/avatar.jpeg`, and `assets/site.webmanifest` is rendered dynamically from `data/profile.yaml`.
+- `samuele.lol` security and `Cache-Control` headers are versioned in `static/_headers`, and live post-deploy checks run via `.agents/skills/verify-deploy`.
