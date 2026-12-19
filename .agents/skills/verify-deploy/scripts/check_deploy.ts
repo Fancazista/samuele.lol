@@ -162,6 +162,20 @@ for (const path of coreRoutes) {
 }
 
 const homeHtml = bodyByPath.get("/") ?? "";
+const avatarMatch = homeHtml.match(/<img[^>]+src="?(\/images\/[^" >]+\.webp)"?/i);
+const cacheChecks: Array<{ path: string; expect: string }> = [
+  { path: "/fonts/inter-latin.woff2", expect: "max-age=31536000, immutable" },
+  ...(avatarMatch?.[1] ? [{ path: avatarMatch[1], expect: "max-age=31536000, immutable" }] : []),
+  { path: "/og/home.png", expect: "max-age=86400, stale-while-revalidate=604800" },
+  { path: "/favicon.ico", expect: "max-age=86400, stale-while-revalidate=604800" },
+  { path: "/site.webmanifest", expect: "max-age=86400, stale-while-revalidate=604800" },
+];
+for (const { path, expect } of cacheChecks) {
+  const res = await fetch(`${baseUrl}${path}`, { method: "HEAD", redirect: "follow" });
+  const cc = res.headers.get("cache-control") ?? "";
+  record(`headers:cache:${path}`, res.status === 200 && cc.toLowerCase().includes(expect), `status=${res.status}, cache-control=${cc}`);
+}
+
 await verifyOgCover("home", homeHtml);
 try {
   const nodes = parseJsonLdNodes(homeHtml);
