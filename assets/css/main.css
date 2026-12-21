@@ -564,6 +564,7 @@ a.entry-title:hover .ext-arrow {
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.54;
+  overflow-wrap: anywhere;
 }
 
 .article-content .highlight {
