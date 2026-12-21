@@ -1,9 +1,13 @@
 {{- $src := .Destination | safeURL -}}
+{{- $dims := "" -}}
+{{- if eq .Destination "https://colab.research.google.com/assets/colab-badge.svg" -}}
+  {{- $dims = ` width="117" height="20"` | safeHTMLAttr -}}
+{{- end -}}
 {{- if .Title -}}
 <figure class="article-figure">
-  <img src="{{ $src }}" alt="{{ .Text }}" loading="lazy" decoding="async">
+  <img src="{{ $src }}" alt="{{ .Text }}"{{ $dims }} loading="lazy" decoding="async">
   <figcaption>{{ .Title }}</figcaption>
 </figure>
 {{- else -}}
-<img src="{{ $src }}" alt="{{ .Text }}" loading="lazy" decoding="async">
+<img src="{{ $src }}" alt="{{ .Text }}"{{ $dims }} loading="lazy" decoding="async">
 {{- end -}}

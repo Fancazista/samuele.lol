@@ -5,7 +5,11 @@
 {{- else if .Description -}}
   {{- $desc = .Description -}}
 {{- end -}}
-{{- $pageTitle := cond .IsHome (printf "%s — %s" $p.name $p.role) (printf "%s — %s" .Title $p.name) -}}
+{{- $pageTitle := printf "%s — %s" $p.name $p.role -}}
+{{- if not .IsHome -}}
+  {{- $suffixedTitle := printf "%s — %s" .Title $p.name -}}
+  {{- $pageTitle = cond (le (len $suffixedTitle) 65) $suffixedTitle .Title -}}
+{{- end -}}
 {{- $og := false -}}
 {{- if ne .Kind "404" -}}
   {{- $og = partialCached "og-image.html" . .RelPermalink -}}
