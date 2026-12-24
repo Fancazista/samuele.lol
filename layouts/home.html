@@ -122,7 +122,7 @@
     <ul class="timeline">
       {{- range first 5 $writing }}
       <li class="timeline-row">
-        <time class="timeline-period" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01" }}</time>
+        <time class="timeline-period" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
         <div class="timeline-body">
           <a class="entry-title" href="{{ .RelPermalink }}">{{ .Title }}</a>
           {{- with .Description }}<p class="entry-desc">{{ . }}</p>{{ end }}

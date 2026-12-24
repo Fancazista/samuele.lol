@@ -524,7 +524,45 @@
     });
   }
 
+  function initBackToTop() {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-back-to-top]'));
+    if (buttons.length === 0) {
+      return;
+    }
+
+    var threshold = 300;
+    function update() {
+      var show = window.scrollY > threshold;
+      buttons.forEach(function (btn) {
+        btn.hidden = !show;
+      });
+    }
+
+    var ticking = false;
+    function schedule() {
+      if (ticking) {
+        return;
+      }
+      ticking = true;
+      window.requestAnimationFrame(function () {
+        ticking = false;
+        update();
+      });
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      });
+    });
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    update();
+  }
+
   initReadingProgress();
   initScrollspy();
+  initBackToTop();
   initLightbox();
 })();

@@ -298,7 +298,7 @@ Corners stay tight and technical across all elements.
 * Single-column vertical list (`4px` to `8px` row gap) where each row displays a muted literal hyphen prefix (`-` in `Geist Mono`, `8px` right margin) followed by the item label in `Inter` `15px`.
 
 ### Writing index
-* Homepage preview shows the latest 4 to 5 posts in the same `120px 1fr` timeline grid (`YYYY-MM` date in `Geist Mono` muted ink on the left, title in `Inter` primary heading ink and optional one-line summary in body prose ink on the right).
+* Homepage preview shows the latest 4 to 5 posts in the same `120px 1fr` timeline grid (`YYYY-MM-DD` date in `Geist Mono` muted ink on the left, title in `Inter` primary heading ink and optional one-line summary in body prose ink on the right).
 * Section heading `writing` pairs with a muted inline `all posts →` link in `Geist Mono` `13px`.
 * Full archive (`/writing/`) uses the same centered column, a minimal `← back` link in `Geist Mono`, an `h1` title, and the chronological list.
 
