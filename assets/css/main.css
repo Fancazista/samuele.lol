@@ -454,6 +454,10 @@ a.entry-title:hover .ext-arrow {
 }
 
 @media (min-width: 1160px) {
+  body:has(.article-layout.has-toc) .reading-progress {
+    display: none;
+  }
+
   .article-toc {
     display: block;
     position: absolute;
@@ -665,19 +669,19 @@ a.entry-title:hover .ext-arrow {
 }
 
 dialog.lightbox {
+  position: fixed;
   inset: 0;
   width: 100%;
   max-width: none;
   height: 100dvh;
   max-height: none;
   margin: 0;
-  padding: var(--spacing-md) var(--spacing-lg);
+  padding: 0;
   border: 0;
   background-color: var(--color-bg);
   color: var(--color-body);
-  flex-direction: column;
-  gap: var(--spacing-md);
   opacity: 0;
+  overflow: hidden;
   transition-property: opacity, transform;
   transition-duration: 180ms;
   transition-timing-function: ease-out;
@@ -694,7 +698,7 @@ dialog.lightbox:modal {
 }
 
 dialog.lightbox[open] {
-  display: flex;
+  display: block;
 }
 
 :is(dialog.lightbox[open]):where(:not([data-closing])) {
@@ -726,12 +730,15 @@ dialog.lightbox::backdrop {
 }
 
 .lightbox-bar {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--spacing-sm);
-  flex: 0 0 auto;
 }
 
 .lightbox-controls {
@@ -745,7 +752,7 @@ dialog.lightbox::backdrop {
   appearance: none;
   border: 1px solid var(--color-border);
   border-radius: var(--rounded-sm);
-  background-color: var(--color-surface);
+  background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
   color: var(--color-heading);
   font-family: var(--font-mono);
   font-size: 13px;
@@ -775,11 +782,16 @@ dialog.lightbox::backdrop {
   .lightbox-zoom-btn {
     display: none;
   }
+
+  .lightbox-btn {
+    padding: 8px 14px;
+    min-height: 36px;
+  }
 }
 
 .lightbox-stage {
-  flex: 1 1 auto;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -790,16 +802,27 @@ dialog.lightbox::backdrop {
 .lightbox-img {
   max-width: 100%;
   max-height: 100%;
-  width: auto;
+  width: 100%;
   height: auto;
   object-fit: contain;
-  border-radius: var(--rounded-md);
+  border-radius: 0;
   transform-origin: center center;
   user-select: none;
   -webkit-user-drag: none;
   touch-action: none;
   cursor: zoom-in;
   transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+
+@media (min-width: 1024px) {
+  .lightbox-stage {
+    padding: var(--spacing-md);
+  }
+
+  .lightbox-img {
+    width: auto;
+    border-radius: var(--rounded-md);
+  }
 }
 
 .lightbox-img.is-interacting {
@@ -815,12 +838,17 @@ dialog.lightbox::backdrop {
 }
 
 .lightbox-caption {
-  flex: 0 0 auto;
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 2;
   margin: 0;
+  padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background-color: color-mix(in srgb, var(--color-bg) 88%, transparent);
   text-align: center;
   font-family: var(--font-mono);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--color-muted);
 }
 
