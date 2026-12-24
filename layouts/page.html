@@ -7,7 +7,7 @@
 <main class="article-main">
   <p class="back-link"><a href="{{ with .CurrentSection }}{{ .RelPermalink }}{{ else }}/{{ end }}">← back</a></p>
   <div class="article-layout{{ if $hasToc }} has-toc{{ end }}">
-    <article class="article" data-reading-time="{{ .ReadingTime }}">
+    <article class="article">
       <header class="article-header">
         <h1 class="article-title">{{ .Title }}</h1>
         <p class="article-meta">
@@ -33,13 +33,13 @@
         <div class="toc-nav">
           {{ $toc }}
         </div>
-        <p class="toc-remaining" data-toc-remaining>{{ .ReadingTime }} min left</p>
+        <p class="toc-remaining" data-toc-remaining>100% left</p>
       </div>
     </aside>
     {{- end }}
   </div>
 </main>
-<dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+<dialog class="lightbox" id="lightbox" closedby="any" aria-label="Image viewer">
   <div class="lightbox-bar">
     <span class="lightbox-zoom-controls" role="group" aria-label="Zoom controls">
       <button type="button" class="lightbox-btn" data-lightbox-zoom-out aria-label="Zoom out">−</button>
