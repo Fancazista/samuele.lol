@@ -203,7 +203,7 @@ components:
 
 `samuele.lol` is a minimal personal portfolio and technical writing publication for Samuele Lucariello with full dark, light, and system theme support. It combines a flat single-column layout, circular avatar anchor, two-column timeline rhythm, and comfortable `Inter` reading prose with `Geist Mono` structural typography, a bold identity title paired with a blinking block cursor, lowercase section headings and navigation, dash-prefixed compact lists, dual light/dark surface tokens, and a three-state footer theme switcher (`light`, `dark`, `system`).
 
-The atmosphere is quiet, direct, and builder-focused. Content opens inside one centered column with no hero banners, cards, gradients, or drop shadows. Hierarchy comes from tonal contrast, a disciplined two-font split between editorial sans and monospace, and predictable vertical spacing. Client-side JavaScript is minimal: the theme switcher with its inline pre-paint initializer across all pages, plus an article-only vanilla enhancement script for reading progress, right-side table-of-contents scrollspy, and the native `<dialog>` image lightbox.
+The atmosphere is quiet, direct, and builder-focused. Content opens inside one centered column with no hero banners, cards, gradients, or drop shadows. Hierarchy comes from tonal contrast, a disciplined two-font split between editorial sans and monospace, and predictable vertical spacing. Client-side JavaScript stays limited to the theme switcher, its inline pre-paint initializer, and an article-only script for reading progress, table-of-contents scrollspy, and the native `<dialog>` image lightbox.
 
 ## Colors
 
@@ -304,15 +304,15 @@ Corners stay tight and technical across all elements.
 
 ### Article reading view and code blocks
 * Single `← back` text link at the top (`Geist Mono` `13px` muted ink, hover stark ink). No sticky navbar or popup.
-* Thin `2px` fixed top reading progress bar (hairline track, stark ink fill driven natively by CSS `animation-timeline: scroll(root block)` with an rAF JS fallback) showing read vs. remaining progress continuously across every viewport size.
+* Thin `2px` fixed top reading progress bar with a hairline track and stark ink fill. CSS drives it with `animation-timeline: scroll(root block)` and JavaScript falls back with `requestAnimationFrame` when unsupported.
 * Article `h1` (`Inter` `24px` SemiBold) followed immediately by one metadata line (date and reading time, `Geist Mono` `13px` muted ink).
-* On wide desktop (`>= 1160px`), an optional right-side sticky outline (`on this page`, `216px` wide, `40px` outside the centered `680px` reading column) displays Hugo's build-time `h2`/`h3` `.TableOfContents` with `Geist Mono` `13px` links, active-section indicator (`2px` left accent border + bold ink via `scroll-target-group` / `:target-current` with `IntersectionObserver` fallback), a `2px` progress meter, read percentage (`53%`), and remaining percentage (`47% left` / `done`). Below `1160px`, it hides so the single reading column stays centered and uncrowded.
-* Subheadings (`h2` `16px` Medium, `h3` `15px` Medium) with `32px` and `24px` top spacing, `24px` `scroll-margin-top`, and `tabindex="-1"` via Hugo's heading render hook for keyboard-accessible anchor jumps.
+* On wide desktop (`>= 1160px`), an optional right-side sticky outline (`on this page`, `216px` wide, `40px` outside the centered `680px` reading column) displays Hugo's build-time `h2` and `h3` `.TableOfContents` with `Geist Mono` `13px` links. The active link shows a `2px` left accent border and bold ink via `scroll-target-group` and `:target-current`, with an `IntersectionObserver` fallback. The outline also displays a `2px` progress meter, percentage read (`53%`), and percentage left (`47% left`, then `done`). Below `1160px`, it hides so the single reading column stays centered.
+* Subheadings (`h2` `16px` Medium, `h3` `15px` Medium) with `32px` and `24px` top spacing, `24px` `scroll-margin-top`, and `tabindex="-1"` via Hugo's heading render hook for keyboard anchor jumps.
 * Inline links use primary heading ink with a `1px` underline in muted ink (`text-underline-offset: 3px`), brightening to stark ink on hover.
 * Blockquotes use a `2px solid` hairline left border, `16px` left padding, and muted prose text.
 * Inline code uses the code surface (`#1a1a1a` dark / `#f5f5f5` light), `1px` hairline border, `4px` radius, and `2px 5px` padding.
 * Fenced code blocks use the code surface, `1px` hairline border, `8px` radius, `16px` padding, horizontal overflow scrolling, and build-time Hugo Chroma highlighting.
-* Images and diagrams span the column width with `8px` rounded corners and an optional `Geist Mono` `13px` muted caption directly below. Non-linked article images open on click or keyboard activation (`Enter`/`Space`) in a flat full-screen native `<dialog closedby="any">` lightbox matching the active theme, with top-layer `@starting-style` fade/scale transitions, modal scroll containment (`overscroll-behavior: contain`), `Geist Mono` `13px` zoom controls (`−`, `100%`, `+`), keyboard shortcuts (`+`, `-`, `0`), cursor-centered wheel/double-click/double-tap zoom (`1x`–`4x`), multi-touch pinch-to-zoom, clamped drag-to-pan while zoomed, swipe-down to dismiss at `1x`, and instant close via `close [esc]`, backdrop click, or `Escape`.
+* Images and diagrams span the column width with `8px` rounded corners and an optional `Geist Mono` `13px` muted caption directly below. Non-linked article images open on click, `Enter`, or `Space` in a flat full-screen native `<dialog closedby="any">` lightbox that matches the active theme. The dialog uses `@starting-style` fade and scale transitions and contains modal scroll with `overscroll-behavior: contain`. Controls use `Geist Mono` `13px` buttons (`−`, `100%`, `+`, `close [esc]`), keyboard shortcuts (`+`, `-`, `0`, `Escape`), cursor-centered wheel, double-click, and double-tap zoom from `1x` to `4x`, multi-touch pinch zoom, clamped drag panning while zoomed, backdrop click dismiss, and swipe-down dismiss at `1x`.
 
 ### Theme switcher (footer)
 * A compact horizontal row (`gap: 4px`) of three monochrome icon buttons labeled `Light` (sun), `Dark` (moon), and `System` (monitor) with matching `aria-label`, `title`, and `aria-pressed` attributes.
@@ -356,7 +356,7 @@ Corners stay tight and technical across all elements.
 * Do split typography cleanly: `Geist Mono` for identity, lowercase headings, nav, dates, dash prefixes, and code; `Inter` for readable prose and article titles.
 * Do keep every text color at or above `4.5:1` contrast against its background in both modes (`#888888` minimum muted in dark, `#666666` minimum muted in light).
 * Do implement the blinking block cursor in pure CSS and disable it under `prefers-reduced-motion`.
-* Don't add a JavaScript framework or unnecessary runtime JS beyond the tiny theme switcher, pre-paint script, and article-only reading enhancements (TOC scrollspy, progress bar, native `<dialog>` lightbox).
+* Don't add a JavaScript framework or runtime JS beyond the theme switcher, pre-paint script, and article-only reading script (TOC scrollspy, progress bar, and native `<dialog>` lightbox).
 * Don't add sticky navbars, hero banners, rounded card backgrounds, non-interactive pill badges, or `ALL CAPS` eyebrow kickers.
 * Don't use `transition: all` or decorative idle animations beyond the block cursor.
 
