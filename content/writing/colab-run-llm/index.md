@@ -33,34 +33,9 @@ Launching `llama-server` in a notebook cell takes minutes. Keeping it alive for 
 
 `notebooks/colab_serve.ipynb` orchestrates a small Python package under `src/colab_llm/`. Incoming requests hit a Cloudflare Quick Tunnel, pass through a stdlib HTTP/SSE keepalive proxy on `127.0.0.1:18081`, and reach either `llama-server` or headless Strata on `127.0.0.1:18080`.
 
-```text
-+--------------------------------------------+
-| Client (Claude Code / pi / Hermes / dsh)   |
-+---------------------+----------------------+
-                      | HTTPS + Bearer <API_KEY>
-                      v
-+--------------------------------------------+
-| Cloudflare Quick Tunnel                    |
-| https://<slug>.trycloudflare.com           |
-+---------------------+----------------------+
-                      | http://127.0.0.1:18081
-                      v
-+--------------------------------------------+
-| KeepaliveProxyServer (proxy.py)            |
-| - Immediate 200 text/event-stream headers  |
-| - ": keepalive\n\n" every 15s              |
-| - Upstream socket abort on disconnect      |
-| - OpenAI + Anthropic /v1/messages SSE      |
-+---------------------+----------------------+
-                      | http://127.0.0.1:18080
-                      v
-+--------------------------------------------+
-| Inference engine (ENGINE)                  |
-| - llama-server (LLAMA_API_KEY env)         |
-| - or Strata (STRATA_API_KEY env)           |
-| - Auto-tuned YAML profile (19 models)      |
-+--------------------------------------------+
-```
+![How colab-run-llm serves models from a free Colab T4](01_serving_architecture.png "Request path from local coding clients through Cloudflare Quick Tunnel and KeepaliveProxyServer to llama-server or Strata.")
+
+*Sources: `Fancazista/colab-run-llm` at commit `8f44029`, `notebooks/colab_serve.ipynb`, `src/colab_llm/proxy.py`, `src/colab_llm/tunnel.py`, `src/colab_llm/autotune.py`, and `src/colab_llm/storage.py`.*
 
 ### Keepalive SSE proxy (`src/colab_llm/proxy.py`)
 
@@ -118,12 +93,20 @@ Both runs below were recorded with `scripts/bench_colab.py` on a free-tier Colab
 | Server ready | `501.01 s` | `157.99 s` |
 | Total cold run | `1052.48 s` (`17m 32s`) | `490.26 s` (`8m 10s`) |
 
+![Free Colab T4 benchmarks: Strata vs llama.cpp](02_t4_benchmarks.png "Measured decode speed, prompt eval speed, and cold-start phase timings on a free Colab Tesla T4.")
+
+*Sources: `scripts/bench_colab.py` raw benchmark JSONs recorded on a free Colab `Tesla T4` (`sm_75`, driver `580.82.07`, `12.67 GiB` RAM, `with_proxy: false`, `n=1`).*
+
 ### What these numbers show
 
 - **Cold start and decode speed.** Strata spent `17m 32s` total from VM boot through the benchmark request, dominated by unauthenticated model download (`466.16 s`) and first-launch pack preparation inside `server_ready_s` (`501.01 s`). Once ready, it decoded `2048` tokens in `50121.4 ms` (`40.5 tok/s`). `llama.cpp` reached ready state in `157.99 s` (`157.703 s` model load time) and decoded `2048` tokens in `63548.15 ms` (`32.21 tok/s`; engine average `32.228 tok/s`).
 - **MTP acceptance drives Qwen4 speed.** On Strata, `9725` of `10240` expert slots (`9104 MiB`) stayed resident in VRAM with a `99.8%` cache hit rate (`0.998`) and `0.0` PCIe share on the benchmark request (`1384.9 MB` read from file). Multi-token prediction accepted `797` of `1051` offered drafts (`75.83%`, rounded to `75.8%`).
 - **Tight VRAM headroom on Qwen4.** Qwen4 on Strata left `594 MiB` free after the `2048`-token run (`96.02%` used; GPU at `99%` utilization, `74 C`, `46.27 W` draw). That leaves minimal room for extra GPU buffers beyond the configured profile. MedGemma kept `5794 MiB` free (`61.15%` used, `81 C`, `44.01 W` draw, `3.33 GiB` server RSS).
 - **First-prompt `sm_75` PTX JIT spike on MedGemma.** MedGemma's `78593.82 ms` (`78.6 s`) TTFT and `1.81 tok/s` prompt eval reflect first-prompt `sm_75` PTX JIT compilation on the `Tesla T4`, not steady-state prefill throughput. Subsequent prompts hit cached kernels in `CUDA_CACHE_PATH`.
+
+![Qwen4 uses 96.0% of free T4 VRAM, leaving 594 MiB free](03_t4_resource_budget.png "Post-benchmark VRAM, system RAM, and /content disk usage against free Colab Tesla T4 limits.")
+
+*Sources: `nvidia-smi` snapshots and system stats from the `scripts/bench_colab.py` raw JSONs on `Tesla T4` (`14,913 MiB` usable VRAM, `12.67 GiB` RAM, `235.68 GiB` `/content` disk).*
 
 ### Reproducing the benchmarks
 
