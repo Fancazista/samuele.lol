@@ -1,13 +1,48 @@
 {{- $src := .Destination | safeURL -}}
-{{- $dims := "" -}}
-{{- if eq .Destination "https://colab.research.google.com/assets/colab-badge.svg" -}}
-  {{- $dims = ` width="117" height="20"` | safeHTMLAttr -}}
+{{- $dest := .Destination -}}
+{{- $srcset := "" -}}
+{{- $sizes := "" -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
+{{- $res := false -}}
+{{- if not (or (hasPrefix $dest "http://") (hasPrefix $dest "https://") (hasPrefix $dest "//") (hasPrefix $dest "data:")) -}}
+  {{- $res = .Page.Resources.GetMatch $dest -}}
+  {{- if not $res -}}
+    {{- $res = resources.Get (strings.TrimPrefix "/" $dest) -}}
+  {{- end -}}
+{{- end -}}
+{{- if $res -}}
+  {{- $src = $res.RelPermalink | safeURL -}}
+  {{- if ne $res.MediaType.SubType "svg" -}}
+    {{- $w = $res.Width -}}
+    {{- $h = $res.Height -}}
+    {{- if and (in (slice "png" "jpeg" "jpg" "webp") $res.MediaType.SubType) (ge $res.Width 640) -}}
+      {{- $sm := $res.Resize "640x webp lossless" -}}
+      {{- if ge $res.Width 1360 -}}
+        {{- $lg := $res.Resize "1360x webp lossless" -}}
+        {{- $src = $lg.RelPermalink | safeURL -}}
+        {{- $srcset = printf "%s %dw, %s %dw" $sm.RelPermalink $sm.Width $lg.RelPermalink $lg.Width -}}
+        {{- $w = $lg.Width -}}
+        {{- $h = $lg.Height -}}
+      {{- else -}}
+        {{- $full := $res.Process "webp lossless" -}}
+        {{- $src = $full.RelPermalink | safeURL -}}
+        {{- $srcset = printf "%s %dw, %s %dw" $sm.RelPermalink $sm.Width $full.RelPermalink $full.Width -}}
+        {{- $w = $full.Width -}}
+        {{- $h = $full.Height -}}
+      {{- end -}}
+      {{- $sizes = "(max-width: 680px) 100vw, 680px" -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if eq $dest "https://colab.research.google.com/assets/colab-badge.svg" -}}
+  {{- $w = 117 -}}
+  {{- $h = 20 -}}
 {{- end -}}
 {{- if .Title -}}
 <figure class="article-figure">
-  <img src="{{ $src }}" alt="{{ .Text }}"{{ $dims }} loading="lazy" decoding="async">
+  <img src="{{ $src }}"{{ if $srcset }} srcset="{{ $srcset }}" sizes="{{ $sizes }}"{{ end }} alt="{{ .Text }}"{{ if and $w $h }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
   <figcaption>{{ .Title }}</figcaption>
 </figure>
 {{- else -}}
-<img src="{{ $src }}" alt="{{ .Text }}"{{ $dims }} loading="lazy" decoding="async">
+<img src="{{ $src }}"{{ if $srcset }} srcset="{{ $srcset }}" sizes="{{ $sizes }}"{{ end }} alt="{{ .Text }}"{{ if and $w $h }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
 {{- end -}}
