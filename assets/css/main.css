@@ -454,7 +454,8 @@ a.entry-title:hover .ext-arrow {
 }
 
 @media (min-width: 1160px) {
-  body:has(.article-layout.has-toc) .reading-progress {
+  body:has(.article-layout.has-toc) .reading-progress,
+  body:has(.article-layout.has-toc) .back-to-top {
     display: none;
   }
 
@@ -472,8 +473,15 @@ a.entry-title:hover .ext-arrow {
     top: var(--spacing-2xl);
     max-height: calc(100vh - var(--spacing-3xl));
     overflow-y: auto;
+    overflow-x: hidden;
     padding-left: var(--spacing-md);
     border-left: 1px solid var(--color-border);
+  }
+}
+
+@media (min-width: 1260px) {
+  .article-toc {
+    width: 248px;
   }
 }
 
@@ -539,6 +547,8 @@ a.entry-title:hover .ext-arrow {
   font-size: 13px;
   line-height: 1.4;
   color: var(--color-muted);
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition: color 150ms ease-out, border-color 150ms ease-out;
 }
 
@@ -550,6 +560,64 @@ a.entry-title:hover .ext-arrow {
 .toc-nav #TableOfContents a:is(:target-current, .target-current) {
   font-weight: 600;
   border-left-color: var(--color-strong);
+}
+
+.toc-top-btn {
+  appearance: none;
+  display: block;
+  width: 100%;
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-sm) 0 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+
+.toc-top-btn[hidden] {
+  display: none;
+}
+
+.toc-top-btn:hover {
+  color: var(--color-strong);
+}
+
+.back-to-top {
+  appearance: none;
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 30;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-sm);
+  background-color: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  color: var(--color-heading);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.back-to-top[hidden] {
+  display: none;
+}
+
+.back-to-top:hover {
+  color: var(--color-strong);
+  border-color: var(--color-muted);
 }
 
 .article-title {
@@ -1108,6 +1176,8 @@ dialog.lightbox::backdrop {
   .ext-arrow,
   .theme-switcher button,
   .toc-nav #TableOfContents a,
+  .toc-top-btn,
+  .back-to-top,
   .lightbox-btn,
   .lightbox-img {
     transition: none;
