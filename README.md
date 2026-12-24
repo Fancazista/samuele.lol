@@ -10,7 +10,7 @@ This repository hosts the live source and content for [samuele.lol](https://samu
 - Light, dark, and system themes via CSS custom properties and a tiny pre-paint script (no FOUC)
 - Self-hosted variable WOFF2 fonts (`Inter` and `Geist Mono`)
 - Build-time syntax highlighting via Hugo Chroma (dual-theme, zero client-side JS)
-- Article reading controls with a build-time right-side table of contents (`h2` and `h3`), a CSS scroll-driven progress bar with `%` and `% left` readout, and a zoomable native `<dialog closedby="any">` image lightbox supporting pinch, wheel, double-tap, pan, and swipe-down dismiss
+- Article reading controls with a build-time right-side table of contents (`h2` and `h3`), a CSS scroll-driven progress bar with `%` readout, and a zoomable native `<dialog closedby="any">` image lightbox supporting pinch, wheel, double-tap, pan, click-outside dismiss, and swipe-down dismiss
 - Build-time `1200x630` Open Graph cover PNG generation from your profile, site host, and article title
 - Machine-readable outputs: `@graph` JSON-LD (`ProfilePage`, `Person`, `WebSite`, `SoftwareSourceCode`, `CollectionPage`, `ItemList`, `TechArticle`, `BreadcrumbList`), RSS feeds, `sitemap.xml`, `robots.txt`, `/llms.txt`, and Markdown sibling pages (`/writing/<slug>/index.md`)
 - Responsive avatar WebP variants and PNG icons generated at build time, with automatic initials fallback when no avatar exists

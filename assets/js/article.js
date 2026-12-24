@@ -12,7 +12,6 @@
     var topFill = document.querySelector('[data-reading-progress]');
     var tocFill = document.querySelector('[data-toc-meter]');
     var tocStatus = document.querySelector('[data-toc-status]');
-    var tocRemaining = document.querySelector('[data-toc-remaining]');
     var cssOwnsBars =
       window.CSS &&
       typeof window.CSS.supports === 'function' &&
@@ -36,9 +35,6 @@
 
       if (tocStatus) {
         tocStatus.textContent = pct + '%';
-      }
-      if (tocRemaining) {
-        tocRemaining.textContent = pct >= 100 ? 'done' : 100 - pct + '% left';
       }
     }
 
@@ -139,38 +135,6 @@
         observer.observe(el);
       });
     }
-  }
-
-  var supportsDisplayTransition;
-  function canTransitionDisplay() {
-    if (supportsDisplayTransition !== undefined) {
-      return supportsDisplayTransition;
-    }
-    if (
-      !window.CSS ||
-      typeof window.CSS.supports !== 'function' ||
-      !window.CSS.supports('transition-behavior', 'allow-discrete') ||
-      !document.body
-    ) {
-      return false;
-    }
-    var probe = document.createElement('div');
-    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
-    document.body.appendChild(probe);
-    window.getComputedStyle(probe).display;
-    probe.style.display = 'none';
-    supportsDisplayTransition = window.getComputedStyle(probe).display === 'block';
-    probe.remove();
-    return supportsDisplayTransition;
-  }
-
-  function supportsTopLayerExit() {
-    return (
-      window.CSS &&
-      typeof window.CSS.supports === 'function' &&
-      window.CSS.supports('overlay', 'auto') &&
-      canTransitionDisplay()
-    );
   }
 
   function initLightbox() {
@@ -284,13 +248,9 @@
       if (!dialog.open || state.closing) {
         return;
       }
-      if (supportsTopLayerExit()) {
-        dialog.close();
-        return;
-      }
       state.closing = true;
       dialog.setAttribute('data-closing', '');
-      var animations = dialog.getAnimations ? dialog.getAnimations({ subtree: true }) : [];
+      var animations = dialog.getAnimations ? dialog.getAnimations() : [];
       var finish = function () {
         if (!state.closing) {
           return;
@@ -307,7 +267,7 @@
       }
       Promise.race([
         Promise.allSettled(animations.map(function (a) { return a.finished; })),
-        new Promise(function (resolve) { window.setTimeout(resolve, 400); }),
+        new Promise(function (resolve) { window.setTimeout(resolve, 300); }),
       ]).then(finish);
     }
 
@@ -385,27 +345,14 @@
       closeLightbox();
     });
 
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      dialog.addEventListener('click', function (event) {
-        if (event.target !== dialog) {
-          return;
-        }
-        var rect = dialog.getBoundingClientRect();
-        var inside =
-          rect.top <= event.clientY &&
-          event.clientY <= rect.top + rect.height &&
-          rect.left <= event.clientX &&
-          event.clientX <= rect.left + rect.width;
-        if (!inside) {
-          closeLightbox();
-        }
-      });
-    }
-
-    stage.addEventListener('click', function (event) {
-      if (event.target === stage) {
-        closeLightbox();
+    dialog.addEventListener('click', function (event) {
+      if (!dialog.open || state.closing) {
+        return;
       }
+      if (event.target.closest('button, .lightbox-img')) {
+        return;
+      }
+      closeLightbox();
     });
 
     stage.addEventListener(
