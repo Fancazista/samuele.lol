@@ -30,23 +30,44 @@ function readText(path: string): string {
   return existsSync(path) ? readFileSync(path, "utf8") : "";
 }
 
-function listPublishedPosts(): string[] {
+interface PublishedPost {
+  slug: string;
+  filePath: string;
+}
+
+function listPublishedPosts(): PublishedPost[] {
   if (!existsSync("content/writing")) return [];
-  return readdirSync("content/writing")
-    .filter((f) => f.endsWith(".md") && f !== "_index.md")
-    .sort()
-    .map((f) => {
-      const raw = readText(join("content/writing", f));
-      const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-      if (!match) return f;
-      try {
-        const fm = Bun.YAML.parse(match[1]) as { draft?: boolean };
-        return fm?.draft === true ? "" : f;
-      } catch {
-        return f;
+  const entries = readdirSync("content/writing", { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+  const posts: PublishedPost[] = [];
+
+  for (const entry of entries) {
+    let slug = "";
+    let filePath = "";
+    if (entry.isFile() && entry.name.endsWith(".md") && entry.name !== "_index.md") {
+      slug = entry.name.replace(/\.md$/, "");
+      filePath = join("content/writing", entry.name);
+    } else if (entry.isDirectory()) {
+      const bundleIndex = join("content/writing", entry.name, "index.md");
+      if (existsSync(bundleIndex)) {
+        slug = entry.name;
+        filePath = bundleIndex;
       }
-    })
-    .filter(Boolean);
+    }
+    if (!filePath) continue;
+    const raw = readText(filePath);
+    const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!match) {
+      posts.push({ slug, filePath });
+      continue;
+    }
+    try {
+      const fm = Bun.YAML.parse(match[1]) as { draft?: boolean };
+      if (fm?.draft !== true) posts.push({ slug, filePath });
+    } catch {
+      posts.push({ slug, filePath });
+    }
+  }
+  return posts;
 }
 
 function verifyCommon(dest: string) {
@@ -240,11 +261,11 @@ func main() {
     if (published.length === 0) {
       verifyEmptyState(dest);
     } else {
-      const firstSlug = published[0].replace(/\.md$/, "");
-      const raw = readText(join("content/writing", published[0]));
+      const first = published[0];
+      const raw = readText(first.filePath);
       const titleMatch = raw.match(/^title:\s*(.+)$/m);
-      const title = titleMatch ? titleMatch[1].trim().replace(/^["']|["']$/g, "") : firstSlug;
-      verifyPost(dest, firstSlug, title);
+      const title = titleMatch ? titleMatch[1].trim().replace(/^["']|["']$/g, "") : first.slug;
+      verifyPost(dest, first.slug, title);
     }
   }
 } finally {
