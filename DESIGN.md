@@ -101,6 +101,8 @@ spacing:
   margin-desktop: 48px
   container-max: 680px
   timeline-col: 120px
+  toc-width: 216px
+  toc-gap: 40px
 components:
   nav-link:
     textColor: '{colors.tertiary}'
@@ -157,6 +159,42 @@ components:
   error-notice-light:
     textColor: '{colors.light-error}'
     typography: '{typography.meta-mono}'
+  reading-progress-track:
+    backgroundColor: '{colors.outline-variant}'
+    height: 2px
+  reading-progress-fill:
+    backgroundColor: '{colors.primary}'
+    height: 2px
+  reading-progress-track-light:
+    backgroundColor: '{colors.light-outline-variant}'
+    height: 2px
+  reading-progress-fill-light:
+    backgroundColor: '{colors.light-primary}'
+    height: 2px
+  toc-link:
+    textColor: '{colors.tertiary}'
+    typography: '{typography.meta-mono}'
+  toc-link-active:
+    textColor: '{colors.primary}'
+    typography: '{typography.meta-mono}'
+  toc-link-light:
+    textColor: '{colors.light-tertiary}'
+    typography: '{typography.meta-mono}'
+  toc-link-light-active:
+    textColor: '{colors.light-primary}'
+    typography: '{typography.meta-mono}'
+  lightbox-button:
+    backgroundColor: '{colors.surface-container-high}'
+    textColor: '{colors.on-surface}'
+    typography: '{typography.meta-mono}'
+    rounded: '{rounded.sm}'
+    padding: 6px
+  lightbox-button-light:
+    backgroundColor: '{colors.light-surface-container}'
+    textColor: '{colors.light-on-surface}'
+    typography: '{typography.meta-mono}'
+    rounded: '{rounded.sm}'
+    padding: 6px
 ---
 
 # Design System: samuele.lol
@@ -333,4 +371,4 @@ Describe this interface as "a flat, dual-theme (pure black dark mode and pure wh
 
 ### Component prompts
 * **Homepage prompt:** "Design a flat single-column developer portfolio (max-width 680px, centered, generous vertical padding) supporting both pure-black (#000000) dark mode and pure-white (#ffffff) light mode. At the top, align a circular avatar next to a bold Geist Mono name followed by a solid block cursor █, a short 1-line subtitle in Inter, and a compact lowercase Geist Mono inline nav (writing, projects, links). Below, stack lowercase Geist Mono section headings (about, experience, projects, focus, writing). Experience, projects, and writing use a flat two-column grid (120px Geist Mono date on the left; Inter title, optional 24px monochrome mark, and short description on the right). Focus uses a dash-prefixed compact list (- item). End with a balanced footer row: monochrome GitHub, X, and Email icons with terse rss and llms.txt links on the left, and a compact three-button light/dark/system icon theme switcher on the right (active button gets a subtle rounded background tint). No cards, no shadows, no gradients, no badges."
-* **Article page prompt:** "Design a distraction-free technical article page in a centered single column (max-width 680px) on pure black (#000000) dark mode or pure white (#ffffff) light mode. Top has only a lowercase Geist Mono '← back' link. Below is a 24px Inter SemiBold title, a single Geist Mono date and reading-time line, Inter body prose, and a Geist Mono code block on #1a1a1a (dark) or #f5f5f5 (light) with a 1px hairline border and 8px rounded corners. No navbar, no sidebar, no cover image."
+* **Article page prompt:** "Design a distraction-free technical article page in a centered single column (max-width 680px) on pure black (#000000) dark mode or pure white (#ffffff) light mode with a 2px top reading progress bar. Top has only a lowercase Geist Mono '← back' link. Below is a 24px Inter SemiBold title, a single Geist Mono date and reading-time line, Inter body prose, and a Geist Mono code block on #1a1a1a (dark) or #f5f5f5 (light) with a 1px hairline border and 8px rounded corners. On wide desktop (>= 1160px), float a quiet 216px right-side 'on this page' outline 40px outside the centered column showing percentage read, a 2px progress meter, heading links with a 2px left active indicator, and percentage left ('done' at bottom). No navbar, no cover image."
