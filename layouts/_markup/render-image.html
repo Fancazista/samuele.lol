@@ -1,10 +1,12 @@
 {{- $src := .Destination | safeURL -}}
 {{- $dest := .Destination -}}
+{{- $fullSrc := "" -}}
 {{- $srcset := "" -}}
 {{- $sizes := "" -}}
 {{- $w := 0 -}}
 {{- $h := 0 -}}
 {{- $res := false -}}
+{{- $zoomable := ne $dest "https://colab.research.google.com/assets/colab-badge.svg" -}}
 {{- if not (or (hasPrefix $dest "http://") (hasPrefix $dest "https://") (hasPrefix $dest "//") (hasPrefix $dest "data:")) -}}
   {{- $res = .Page.Resources.GetMatch $dest -}}
   {{- if not $res -}}
@@ -13,6 +15,7 @@
 {{- end -}}
 {{- if $res -}}
   {{- $src = $res.RelPermalink | safeURL -}}
+  {{- $fullSrc = $res.RelPermalink | safeURL -}}
   {{- if ne $res.MediaType.SubType "svg" -}}
     {{- $w = $res.Width -}}
     {{- $h = $res.Height -}}
@@ -40,9 +43,9 @@
 {{- end -}}
 {{- if .Title -}}
 <figure class="article-figure">
-  <img src="{{ $src }}"{{ if $srcset }} srcset="{{ $srcset }}" sizes="{{ $sizes }}"{{ end }} alt="{{ .Text }}"{{ if and $w $h }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
+  <img src="{{ $src }}"{{ if $srcset }} srcset="{{ $srcset }}" sizes="{{ $sizes }}"{{ end }} alt="{{ .Text }}"{{ if and $w $h }} width="{{ $w }}" height="{{ $h }}"{{ end }}{{ if $zoomable }} data-zoomable{{ if and $fullSrc (ne $fullSrc $src) }} data-full-src="{{ $fullSrc }}"{{ end }}{{ end }} loading="lazy" decoding="async">
   <figcaption>{{ .Title }}</figcaption>
 </figure>
 {{- else -}}
-<img src="{{ $src }}"{{ if $srcset }} srcset="{{ $srcset }}" sizes="{{ $sizes }}"{{ end }} alt="{{ .Text }}"{{ if and $w $h }} width="{{ $w }}" height="{{ $h }}"{{ end }} loading="lazy" decoding="async">
+<img src="{{ $src }}"{{ if $srcset }} srcset="{{ $srcset }}" sizes="{{ $sizes }}"{{ end }} alt="{{ .Text }}"{{ if and $w $h }} width="{{ $w }}" height="{{ $h }}"{{ end }}{{ if $zoomable }} data-zoomable{{ if and $fullSrc (ne $fullSrc $src) }} data-full-src="{{ $fullSrc }}"{{ end }}{{ end }} loading="lazy" decoding="async">
 {{- end -}}

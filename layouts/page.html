@@ -1,18 +1,64 @@
 {{ define "main" }}
+{{- $toc := .TableOfContents -}}
+{{- $hasToc := strings.Contains $toc "<li" -}}
+<div class="reading-progress" aria-hidden="true">
+  <div class="reading-progress-fill" data-reading-progress></div>
+</div>
 <main class="article-main">
   <p class="back-link"><a href="{{ with .CurrentSection }}{{ .RelPermalink }}{{ else }}/{{ end }}">← back</a></p>
-  <article class="article">
-    <header class="article-header">
-      <h1 class="article-title">{{ .Title }}</h1>
-      <p class="article-meta">
-        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
-        <span aria-hidden="true"> · </span>
-        <span>{{ .ReadingTime }} min read</span>
-      </p>
-    </header>
-    <div class="article-content">
-      {{ .Content }}
-    </div>
-  </article>
+  <div class="article-layout{{ if $hasToc }} has-toc{{ end }}">
+    <article class="article" data-reading-time="{{ .ReadingTime }}">
+      <header class="article-header">
+        <h1 class="article-title">{{ .Title }}</h1>
+        <p class="article-meta">
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+          <span aria-hidden="true"> · </span>
+          <span>{{ .ReadingTime }} min read</span>
+        </p>
+      </header>
+      <div class="article-content">
+        {{ .Content }}
+      </div>
+    </article>
+    {{- if $hasToc }}
+    <aside class="article-toc" aria-label="On this page">
+      <div class="article-toc-inner">
+        <div class="toc-head">
+          <span class="toc-label">on this page</span>
+          <span class="toc-status" data-toc-status>0%</span>
+        </div>
+        <div class="toc-meter" aria-hidden="true">
+          <div class="toc-meter-fill" data-toc-meter></div>
+        </div>
+        <div class="toc-nav">
+          {{ $toc }}
+        </div>
+        <p class="toc-remaining" data-toc-remaining>{{ .ReadingTime }} min left</p>
+      </div>
+    </aside>
+    {{- end }}
+  </div>
 </main>
+<dialog class="lightbox" id="lightbox" aria-label="Image viewer">
+  <div class="lightbox-bar">
+    <span class="lightbox-zoom-controls" role="group" aria-label="Zoom controls">
+      <button type="button" class="lightbox-btn" data-lightbox-zoom-out aria-label="Zoom out">−</button>
+      <button type="button" class="lightbox-btn lightbox-zoom-value" data-lightbox-zoom-reset aria-label="Reset zoom">100%</button>
+      <button type="button" class="lightbox-btn" data-lightbox-zoom-in aria-label="Zoom in">+</button>
+    </span>
+    <button type="button" class="lightbox-btn" data-lightbox-close aria-label="Close image viewer">close [esc]</button>
+  </div>
+  <div class="lightbox-stage" data-lightbox-stage>
+    <img class="lightbox-img" data-lightbox-img alt="">
+  </div>
+  <p class="lightbox-caption" data-lightbox-caption hidden></p>
+</dialog>
+{{ end }}
+
+{{ define "scripts" }}
+  {{- $articleJS := resources.Get "js/article.js" -}}
+  {{- if $articleJS -}}
+    {{- $articleJS = $articleJS | minify | fingerprint -}}
+    <script src="{{ $articleJS.RelPermalink }}" integrity="{{ $articleJS.Data.Integrity }}" defer></script>
+  {{- end -}}
 {{ end }}

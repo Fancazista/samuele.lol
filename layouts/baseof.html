@@ -13,5 +13,6 @@
       {{- $themeJS = $themeJS | minify | fingerprint -}}
       <script src="{{ $themeJS.RelPermalink }}" integrity="{{ $themeJS.Data.Integrity }}" defer></script>
     {{- end -}}
+    {{ block "scripts" . }}{{ end }}
   </body>
 </html>
