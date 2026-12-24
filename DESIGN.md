@@ -101,6 +101,8 @@ spacing:
   margin-desktop: 48px
   container-max: 680px
   timeline-col: 120px
+  toc-width: 216px
+  toc-gap: 40px
 components:
   nav-link:
     textColor: '{colors.tertiary}'
@@ -157,6 +159,42 @@ components:
   error-notice-light:
     textColor: '{colors.light-error}'
     typography: '{typography.meta-mono}'
+  reading-progress-track:
+    backgroundColor: '{colors.outline-variant}'
+    height: 2px
+  reading-progress-fill:
+    backgroundColor: '{colors.primary}'
+    height: 2px
+  reading-progress-track-light:
+    backgroundColor: '{colors.light-outline-variant}'
+    height: 2px
+  reading-progress-fill-light:
+    backgroundColor: '{colors.light-primary}'
+    height: 2px
+  toc-link:
+    textColor: '{colors.tertiary}'
+    typography: '{typography.meta-mono}'
+  toc-link-active:
+    textColor: '{colors.primary}'
+    typography: '{typography.meta-mono}'
+  toc-link-light:
+    textColor: '{colors.light-tertiary}'
+    typography: '{typography.meta-mono}'
+  toc-link-light-active:
+    textColor: '{colors.light-primary}'
+    typography: '{typography.meta-mono}'
+  lightbox-button:
+    backgroundColor: '{colors.surface-container-high}'
+    textColor: '{colors.on-surface}'
+    typography: '{typography.meta-mono}'
+    rounded: '{rounded.sm}'
+    padding: 6px
+  lightbox-button-light:
+    backgroundColor: '{colors.light-surface-container}'
+    textColor: '{colors.light-on-surface}'
+    typography: '{typography.meta-mono}'
+    rounded: '{rounded.sm}'
+    padding: 6px
 ---
 
 # Design System: samuele.lol
@@ -165,7 +203,7 @@ components:
 
 `samuele.lol` is a minimal personal portfolio and technical writing publication for Samuele Lucariello with full dark, light, and system theme support. It combines a flat single-column layout, circular avatar anchor, two-column timeline rhythm, and comfortable `Inter` reading prose with `Geist Mono` structural typography, a bold identity title paired with a blinking block cursor, lowercase section headings and navigation, dash-prefixed compact lists, dual light/dark surface tokens, and a three-state footer theme switcher (`light`, `dark`, `system`).
 
-The atmosphere is quiet, direct, and builder-focused. Content opens inside one centered column with no hero banners, cards, gradients, or drop shadows. Hierarchy comes from tonal contrast, a disciplined two-font split between editorial sans and monospace, and predictable vertical spacing. Client-side JavaScript is limited solely to the theme switcher and its inline pre-paint initializer.
+The atmosphere is quiet, direct, and builder-focused. Content opens inside one centered column with no hero banners, cards, gradients, or drop shadows. Hierarchy comes from tonal contrast, a disciplined two-font split between editorial sans and monospace, and predictable vertical spacing. Client-side JavaScript stays limited to the theme switcher, its inline pre-paint initializer, and an article-only script for reading progress, table-of-contents scrollspy, and the native `<dialog>` image lightbox.
 
 ## Colors
 
@@ -265,14 +303,16 @@ Corners stay tight and technical across all elements.
 * Full archive (`/writing/`) uses the same centered column, a minimal `← back` link in `Geist Mono`, an `h1` title, and the chronological list.
 
 ### Article reading view and code blocks
-* Single `← back` text link at the top (`Geist Mono` `13px` muted ink, hover stark ink). No sticky navbar, sidebar, or popup.
+* Single `← back` text link at the top (`Geist Mono` `13px` muted ink, hover stark ink). No sticky navbar or popup.
+* Thin `2px` fixed top reading progress bar with a hairline track and stark ink fill. CSS drives it with `animation-timeline: scroll(root block)` and JavaScript falls back with `requestAnimationFrame` when unsupported.
 * Article `h1` (`Inter` `24px` SemiBold) followed immediately by one metadata line (date and reading time, `Geist Mono` `13px` muted ink).
-* Subheadings (`h2` `16px` Medium, `h3` `15px` Medium) with `32px` and `24px` top spacing.
+* On wide desktop (`>= 1160px`), an optional right-side sticky outline (`on this page`, `216px` wide, `40px` outside the centered `680px` reading column) displays Hugo's build-time `h2` and `h3` `.TableOfContents` with `Geist Mono` `13px` links. The active link shows a `2px` left accent border and bold ink via `scroll-target-group` and `:target-current`, with an `IntersectionObserver` fallback. The outline also displays a `2px` progress meter, percentage read (`53%`), and percentage left (`47% left`, then `done`). Below `1160px`, it hides so the single reading column stays centered.
+* Subheadings (`h2` `16px` Medium, `h3` `15px` Medium) with `32px` and `24px` top spacing, `24px` `scroll-margin-top`, and `tabindex="-1"` via Hugo's heading render hook for keyboard anchor jumps.
 * Inline links use primary heading ink with a `1px` underline in muted ink (`text-underline-offset: 3px`), brightening to stark ink on hover.
 * Blockquotes use a `2px solid` hairline left border, `16px` left padding, and muted prose text.
 * Inline code uses the code surface (`#1a1a1a` dark / `#f5f5f5` light), `1px` hairline border, `4px` radius, and `2px 5px` padding.
 * Fenced code blocks use the code surface, `1px` hairline border, `8px` radius, `16px` padding, horizontal overflow scrolling, and build-time Hugo Chroma highlighting.
-* Images and diagrams span the column width with `8px` rounded corners and an optional `Geist Mono` `13px` muted caption directly below.
+* Images and diagrams span the column width with `8px` rounded corners and an optional `Geist Mono` `13px` muted caption directly below. Non-linked article images open on click, `Enter`, or `Space` in a flat full-screen native `<dialog closedby="any">` lightbox that matches the active theme. The dialog uses `@starting-style` fade and scale transitions and contains modal scroll with `overscroll-behavior: contain`. Controls use `Geist Mono` `13px` buttons (`−`, `100%`, `+`, `close [esc]`), keyboard shortcuts (`+`, `-`, `0`, `Escape`), cursor-centered wheel, double-click, and double-tap zoom from `1x` to `4x`, multi-touch pinch zoom, clamped drag panning while zoomed, backdrop click dismiss, and swipe-down dismiss at `1x`.
 
 ### Theme switcher (footer)
 * A compact horizontal row (`gap: 4px`) of three monochrome icon buttons labeled `Light` (sun), `Dark` (moon), and `System` (monitor) with matching `aria-label`, `title`, and `aria-pressed` attributes.
@@ -316,7 +356,7 @@ Corners stay tight and technical across all elements.
 * Do split typography cleanly: `Geist Mono` for identity, lowercase headings, nav, dates, dash prefixes, and code; `Inter` for readable prose and article titles.
 * Do keep every text color at or above `4.5:1` contrast against its background in both modes (`#888888` minimum muted in dark, `#666666` minimum muted in light).
 * Do implement the blinking block cursor in pure CSS and disable it under `prefers-reduced-motion`.
-* Don't add a JavaScript framework or any runtime JS beyond the tiny theme switcher and pre-paint script.
+* Don't add a JavaScript framework or runtime JS beyond the theme switcher, pre-paint script, and article-only reading script (TOC scrollspy, progress bar, and native `<dialog>` lightbox).
 * Don't add sticky navbars, hero banners, rounded card backgrounds, non-interactive pill badges, or `ALL CAPS` eyebrow kickers.
 * Don't use `transition: all` or decorative idle animations beyond the block cursor.
 
@@ -331,4 +371,4 @@ Describe this interface as "a flat, dual-theme (pure black dark mode and pure wh
 
 ### Component prompts
 * **Homepage prompt:** "Design a flat single-column developer portfolio (max-width 680px, centered, generous vertical padding) supporting both pure-black (#000000) dark mode and pure-white (#ffffff) light mode. At the top, align a circular avatar next to a bold Geist Mono name followed by a solid block cursor █, a short 1-line subtitle in Inter, and a compact lowercase Geist Mono inline nav (writing, projects, links). Below, stack lowercase Geist Mono section headings (about, experience, projects, focus, writing). Experience, projects, and writing use a flat two-column grid (120px Geist Mono date on the left; Inter title, optional 24px monochrome mark, and short description on the right). Focus uses a dash-prefixed compact list (- item). End with a balanced footer row: monochrome GitHub, X, and Email icons with terse rss and llms.txt links on the left, and a compact three-button light/dark/system icon theme switcher on the right (active button gets a subtle rounded background tint). No cards, no shadows, no gradients, no badges."
-* **Article page prompt:** "Design a distraction-free technical article page in a centered single column (max-width 680px) on pure black (#000000) dark mode or pure white (#ffffff) light mode. Top has only a lowercase Geist Mono '← back' link. Below is a 24px Inter SemiBold title, a single Geist Mono date and reading-time line, Inter body prose, and a Geist Mono code block on #1a1a1a (dark) or #f5f5f5 (light) with a 1px hairline border and 8px rounded corners. No navbar, no sidebar, no cover image."
+* **Article page prompt:** "Design a distraction-free technical article page in a centered single column (max-width 680px) on pure black (#000000) dark mode or pure white (#ffffff) light mode with a 2px top reading progress bar. Top has only a lowercase Geist Mono '← back' link. Below is a 24px Inter SemiBold title, a single Geist Mono date and reading-time line, Inter body prose, and a Geist Mono code block on #1a1a1a (dark) or #f5f5f5 (light) with a 1px hairline border and 8px rounded corners. On wide desktop (>= 1160px), float a quiet 216px right-side 'on this page' outline 40px outside the centered column showing percentage read, a 2px progress meter, heading links with a 2px left active indicator, and percentage left ('done' at bottom). No navbar, no cover image."

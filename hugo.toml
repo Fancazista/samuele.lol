@@ -8,6 +8,10 @@ disableKinds = ["taxonomy", "term"]
 [markup]
   [markup.goldmark.renderer]
     unsafe = false
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+    ordered = false
   [markup.highlight]
     noClasses = false
     codeFences = true
