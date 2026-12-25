@@ -38,6 +38,30 @@ experience:
       - Discord Bots
 
 projects:
+  - period: "2026 · wip"
+    name: tla-lua
+    description: JVM-free model checker that lowers Lua and Luau modules to TLA+ semantics with dual backends (tla-ts for integer TLA+ checking and a native TypeScript engine for IEEE-754 floats, bit32, and temporal properties).
+    stack:
+      - TypeScript
+      - TLA+
+      - Lua
+      - Luau
+  - period: "2026"
+    name: pstack-antigravity
+    url: https://github.com/Fancazista/pstack-antigravity
+    description: Unofficial 1:1 Google Antigravity port of cursor/plugins pstack (60 skills, 22 playbooks, and 2 native subagents) with upstream sync automation and CI validation.
+    stack:
+      - TypeScript
+      - Antigravity
+      - Agent Workflows
+  - period: "2026"
+    name: skills
+    url: https://github.com/Fancazista/skills
+    description: Personal Google Antigravity plugin (Fanca) for skills, custom agents, rules, lifecycle hooks, MCP server configurations, CLIs, scripts, and UI themes.
+    stack:
+      - TypeScript
+      - Antigravity
+      - MCP
   - period: "2026"
     name: colab-run-llm
     url: https://github.com/Fancazista/colab-run-llm
