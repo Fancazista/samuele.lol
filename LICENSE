@@ -19,20 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Personal Content Notice (All Rights Reserved)
-
-The MIT License above applies to the source code, templates, stylesheets,
-design system specification (DESIGN.md), agent guidelines, and tooling scripts
-(including .agents/skills/).
-
-It does NOT apply to personal content:
-- Written articles and drafts under content/
-- Personal bio, profile data, experience, and project metrics in data/profile.yaml
-- Personal photographs, avatar, and branding assets
-
-All personal content remains Copyright (c) 2026 Samuele Lucariello, All Rights
-Reserved. Do not republish, redistribute, or reuse it without prior written
-permission.

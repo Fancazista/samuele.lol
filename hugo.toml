@@ -4,6 +4,7 @@ title = "Samuele Lucariello"
 enableRobotsTXT = true
 enableGitInfo = true
 disableKinds = ["taxonomy", "term"]
+ignoreFiles = ['(^|/)content/LICENSE$']
 
 [markup]
   [markup.goldmark.renderer]

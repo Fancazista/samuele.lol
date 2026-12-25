@@ -145,6 +145,7 @@ This site deploys automatically to **Cloudflare Workers + Workers Static Assets*
 ## License & Attribution
 
 - **Code, templates, stylesheets, `DESIGN.md`, and `.agents/skills/`:** MIT License (see [`LICENSE`](LICENSE)).
-- **Personal content (`data/profile.yaml`, `content/`, personal images/avatar):** Copyright (c) 2026 Samuele Lucariello, All Rights Reserved. Do not republish or reuse personal content; replace or remove it in your fork.
+- **Written content (`content/`):** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see [`content/LICENSE`](content/LICENSE)). You may quote, cite, share, and adapt articles with credit and a link back to [samuele.lol](https://samuele.lol).
+- **Personal profile data and images (`data/profile.yaml`, `assets/images/avatar.*`):** Copyright (c) 2026 Samuele Lucariello. You may display them to link to or describe the author or this site. Do not use them to impersonate the author or imply endorsement. Replace them with your own data in a fork.
 
 If you build your own portfolio from this repository, keep the MIT license notice and please include a credit link back to [samuele.lol](https://samuele.lol) or this repository so people know the design and code originate here.
