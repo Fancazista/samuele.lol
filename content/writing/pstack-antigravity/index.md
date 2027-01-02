@@ -175,4 +175,4 @@ After installation, open a fresh Antigravity session and run `/setup-pstack` to 
 
 ## Source code
 
-The plugin manifest, `60` skills, `22` playbooks, `2` agents, harness docs, sync script, validation gate, and CI workflows live at [github.com/Fancazista/pstack-antigravity](https://github.com/Fancazista/pstack-antigravity). Credits for the original skills, principles, and playbooks go to Lauren Tan and the upstream contributors of [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack).
+The plugin manifest, `60` skills, `22` playbooks, `2` agents, harness docs, sync script, validation gate, and CI workflows live at [github.com/Fancazista/pstack-antigravity](https://github.com/Fancazista/pstack-antigravity). If you use the Pi coding agent instead of Antigravity, see the companion write-up on [pstack-pi](/writing/pstack-pi/). Credits for the original skills, principles, and playbooks go to Lauren Tan and the upstream contributors of [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack).

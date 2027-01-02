@@ -46,6 +46,14 @@ projects:
       - TLA+
       - Lua
       - Luau
+  - period: "2027"
+    name: pstack-pi
+    url: https://github.com/Fancazista/pstack-pi
+    description: Unofficial 1:1 Pi coding agent port of cursor/plugins pstack (60 skills, 22 playbooks, 2 package agents, and 1 boundary extension) with a 92-token live catalog and CI validation.
+    stack:
+      - TypeScript
+      - Pi
+      - Agent Workflows
   - period: "2026"
     name: pstack-antigravity
     url: https://github.com/Fancazista/pstack-antigravity
